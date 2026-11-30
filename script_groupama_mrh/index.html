@@ -254,9 +254,8 @@ textarea{resize:vertical;min-height:58px;background:#FAFBFA}
 <div class="view on" id="v-flow">
 
   <ul class="cov" style="background:var(--infbg);border-radius:6px;padding:2px 8px;margin-bottom:8px">
-    <li class="in"><svg class="i s"><use href="#i-app"/></svg><span>Formulaire groupama.fr · « Être rappelé » · 09h12</span></li>
+    <li class="in"><svg class="i s"><use href="#i-app"/></svg><span>Formulaire groupama.fr · « Être rappelé »</span></li>
     <li class="in"><svg class="i s"><use href="#i-target"/></svg><span>Intention : souscription habitation (MRH)</span></li>
-    <li class="in"><svg class="i s"><use href="#i-route"/></svg><span>File Souscription IARD · activité PEGA ACT-240815</span></li>
   </ul>
 
   <!-- 1 -->
@@ -331,8 +330,8 @@ textarea{resize:vertical;min-height:58px;background:#FAFBFA}
 <!-- ===== HISTORIQUE ===== -->
 <div class="view" id="v-hist">
   <ul class="tl">
-    <li><span class="ic"><svg class="i s"><use href="#i-app"/></svg></span><div><b>Formulaire devis habitation</b><span class="mut">groupama.fr · « Être rappelé »</span></div><span class="w">09h12</span></li>
-    <li><span class="ic"><svg class="i s"><use href="#i-list"/></svg></span><div><b>Activité PEGA ACT-240815</b><span class="mut">Rappel souscription MRH</span></div><span class="w">09h12</span></li>
+    <li><span class="ic"><svg class="i s"><use href="#i-app"/></svg></span><div><b>Formulaire devis habitation</b><span class="mut">groupama.fr · « Être rappelé »</span></div><span class="w">Auj.</span></li>
+    <li><span class="ic"><svg class="i s"><use href="#i-list"/></svg></span><div><b>Activité PEGA ACT-240815</b><span class="mut">Rappel souscription MRH</span></div><span class="w">Auj.</span></li>
     <li><span class="ic"><svg class="i s"><use href="#i-sms"/></svg></span><div><b>Chat · achat immobilier</b><span class="mut">Questions sur l'attestation notaire</span></div><span class="w">1 sem.</span></li>
     <li><span class="ic"><svg class="i s"><use href="#i-car"/></svg></span><div><b>Souscription auto</b><span class="mut">Agence Nantes Centre</span></div><span class="w">3 ans</span></li>
   </ul>
@@ -491,7 +490,7 @@ $("#qOk").addEventListener("click",function(){
 $("#cOk").addEventListener("click",function(){finish(2,steps[2].querySelector(".sum").textContent);});
 
 /* ---------- 4. actions ---------- */
-var SLOTS=["Demain 10h","Jeu. 18h","Sam. 11h"];
+var SLOTS=["Demain matin","Jeudi soir","Samedi matin"];
 function buildActs(){
   var box=$("#acts");box.innerHTML="";
   M[mk].a(V).forEach(function(a){
