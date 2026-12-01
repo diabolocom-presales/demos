@@ -18,14 +18,15 @@ select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-r
 .chev{display:inline-block;width:12px;color:var(--mut)}
 .dayrow{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.dl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.dl b{font-weight:500;display:inline-block}.dl b::first-letter{text-transform:uppercase}.dl small{color:var(--mut)}
 .bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,transparent 0 3px,var(--hh) 3px 5px);opacity:.55}
-.tot em{font-style:normal;color:var(--fg);opacity:.75}
+.tot .tc{min-width:0}.tot .th{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--fg);padding-bottom:3px;border-bottom:1px solid var(--line);margin-bottom:3px}.tot .th b{margin-left:auto}
+.tot .ti{display:flex;gap:8px;justify-content:space-between;padding:1px 0 1px 16px}.tot .ti span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tot .ti b{font-weight:500;color:var(--fg)}
 .bar{position:relative;height:22px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}
 .bar i{position:absolute;top:0;bottom:0;min-width:1px}
 .axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-bottom:10px}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th{text-align:left;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding:6px 8px}
 td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}tr.ses td{color:var(--mut);font-size:12px;background:transparent}
-.act{color:var(--mut);font-size:12px}.tot{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-top:8px}
+.act{color:var(--mut);font-size:12px}.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 20px;font-size:12px;color:var(--mut);margin-top:10px;font-variant-numeric:tabular-nums}
 details summary{cursor:pointer;color:var(--mut);font-size:12px;margin-top:6px}
 .wrap{overflow-x:auto}
 .bar i:hover{filter:brightness(1.15);outline:2px solid var(--fg);z-index:2}
@@ -48,7 +49,7 @@ tbody tr:hover td{background:var(--line)}
 <label>Jour <select id="dy"></select></label>
 <label><input type="checkbox" id="ses" checked> Afficher connexions/déconnexions</label>
 </div>
-<div class="leg"><span><i class="sw" style="background:var(--av)"></i>Disponible (en attente)</span><span><i class="sw" style="background:var(--wk)"></i>Disponible en traitement</span><span><i class="sw" style="background:var(--bo)"></i>Back-office</span><span><i class="sw" style="background:var(--br)"></i>Pause</span><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--line) 0 2px,var(--hh) 2px 4px)"></i>Hors horaire (avant 8h, après 18h)</span><span>% = part du temps entre 8h et 18h</span></div>
+<div class="leg"><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:var(--wk)"></i>En traitement</span><span><i class="sw" style="background:var(--av)"></i>Disponible (en attente)</span><span><i class="sw" style="background:var(--bo)"></i>Back-office</span><span><i class="sw" style="background:var(--br)"></i>Pause</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--line) 0 2px,var(--hh) 2px 4px)"></i>Hors horaire (avant 8h, après 18h)</span><span>% = part du temps entre 8h et 18h</span></div>
 <div id="out"></div>
 <div id="tip" role="tooltip"></div>
 </main>
@@ -147,7 +148,10 @@ function dayData(b){
  return{st,gaps,tot,win,cm};
 }
 function totals(tot,win,cm={}){const W=Object.values(win).reduce((a,b)=>a+b,0);
- return `<div class="tot">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span><i class="sw" style="background:${col(cm[k])}"></i> ${esc(k)} : <b>${fmt(v)}</b> <em title="Part du temps entre 8h et 18h">${pct(win[k]||0,W)}</em></span>`).join('')}</div>`}
+ const COLS=[['off','Déconnecté'],['treat','En traitement'],['idle','Disponible'],['bo','Back-office'],['pause','Pause']];
+ const grp=c=>Object.keys(tot).filter(k=>((cm[k]==='treat'||cm[k]==='idle'||cm[k]==='bo'||cm[k]==='pause')?cm[k]:'off')===c&&W&&(win[k]||0)/W>=0.0005).sort((a,b)=>(win[b]||0)-(win[a]||0));
+ return `<div class="tot">${COLS.map(([c,lab])=>{const ks=grp(c),sum=ks.reduce((a,k)=>a+(win[k]||0),0);
+  return `<div class="tc"><div class="th"><i class="sw" style="background:${col(c)}"></i>${lab}<b>${ks.length?pct(sum,W):'–'}</b></div>`+(c==='off'||c==='treat'?'':ks.map(k=>`<div class="ti" title="${esc(k)} : ${fmt(tot[k])} sur la journée, ${fmt(win[k]||0)} entre 8h et 18h"><span>${esc(k)}</span><b>${pct(win[k]||0,W)}</b></div>`).join(''))+'</div>'}).join('')}</div>`}
 const TICKS=Array.from({length:13},(_,i)=>`<span>${i===12?'23:59':i*2+'h'}</span>`).join('');
 function dayBlock(b){
  const{st,gaps,tot,win,cm}=dayData(b),D=86400;
