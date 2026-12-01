@@ -3,8 +3,8 @@
 <title>Statuts agents</title>
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#fcfcfb;--fg:#1a1a19;--mut:#6b6a66;--line:#e4e3dd;--card:#fff;--av:#1baf7a;--br:#eda100;--aw:#eb6834;--wk:#2a78d6;--no:#b4b2a9}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--fg:#f0efec;--mut:#a3a29c;--line:#2c2c2a;--card:#1d1d1c;--no:#5f5e5a}}
+:root{--bg:#fcfcfb;--fg:#1a1a19;--mut:#6b6a66;--line:#e4e3dd;--card:#fff;--av:#1baf7a;--wk:#7cc4f2;--bo:#f08a24;--br:#e34948;--no:#b4b2a9;--hh:#5f5e5a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--fg:#f0efec;--mut:#a3a29c;--line:#2c2c2a;--card:#1d1d1c;--no:#6b6a66;--hh:#b4b2a9}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:22px;font-weight:600;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}
@@ -17,7 +17,7 @@ select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-r
 .ah{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.ah b{font-size:15px}.ah small{color:var(--mut)}.ah:hover b{text-decoration:underline}.ah:focus-visible{outline:2px solid var(--wk);outline-offset:4px;border-radius:4px}
 .chev{display:inline-block;width:12px;color:var(--mut)}
 .dayrow{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.dl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.dl b{font-weight:500;display:inline-block}.dl b::first-letter{text-transform:uppercase}.dl small{color:var(--mut)}
-.bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.18) 4px 6px)}
+.bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,transparent 0 3px,var(--hh) 3px 5px);opacity:.55}
 .tot em{font-style:normal;color:var(--fg);opacity:.75}
 .bar{position:relative;height:22px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}
 .bar i{position:absolute;top:0;bottom:0;min-width:1px}
@@ -48,7 +48,7 @@ tbody tr:hover td{background:var(--line)}
 <label>Jour <select id="dy"></select></label>
 <label><input type="checkbox" id="ses" checked> Afficher connexions/déconnexions</label>
 </div>
-<div class="leg"><span><i class="sw" style="background:var(--av)"></i>Disponible</span><span><i class="sw" style="background:var(--br)"></i>Pause / indisponible</span><span><i class="sw" style="background:var(--aw)"></i>Absent</span><span><i class="sw" style="background:var(--wk)"></i>En traitement</span><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--no) 3px 4px)"></i>Hors journée (avant 8h, après 18h)</span><span>% = part du temps entre 8h et 18h</span></div>
+<div class="leg"><span><i class="sw" style="background:var(--av)"></i>Disponible (en attente)</span><span><i class="sw" style="background:var(--wk)"></i>Disponible en traitement</span><span><i class="sw" style="background:var(--bo)"></i>Back-office</span><span><i class="sw" style="background:var(--br)"></i>Pause</span><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--line) 0 2px,var(--hh) 2px 4px)"></i>Hors horaire (avant 8h, après 18h)</span><span>% = part du temps entre 8h et 18h</span></div>
 <div id="out"></div>
 <div id="tip" role="tooltip"></div>
 </main>
@@ -60,6 +60,12 @@ const API=(new URLSearchParams(location.search).get('api')||'https://frosty-fiel
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hms=ms=>{ms=Math.min(ms,86399999);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return`${pad(h)}:${pad(m)}:${pad(s)}.${String(ms%1000).padStart(3,'0')}`};
 const SKIP=new Set(['available','break','away','waiting','login','logout']);
+// Événements = agent en train de traiter une interaction (appel ou écrit)
+const TREAT=new Set(['call_offered_to_agent','dialing_to_contact','conversation','hold','wrapup','writing','email_assigned','in_conference','warm_transfer_wait','preview']);
+// Classement des statuts par leur nom (l'API ne fournit pas de type) : à ajuster selon les jeux de statuts du client
+const BO_RE=/back.?office|formation|training|treinamento|r[ée]union|meeting|teams|whatsapp only|out of office/i;
+const PAUSE_RE=/paus|break|lunch|d[ée]jeuner/i;
+const catOf=(st,pres,ev)=>BO_RE.test(st)?'bo':(PAUSE_RE.test(st)||pres==='break')?'pause':TREAT.has(ev)?'treat':'idle';
 
 function parseCsv(txt){
  const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return[];
@@ -74,11 +80,12 @@ function build(rows){
  for(const r of rows){
   const k=r.user_name+'|'+r.day;if(!map.has(k))map.set(k,{u:r.user_name,day:r.day,segs:[]});
   const segs=map.get(k).segs,ev=r.event,st=(r.status_name||'').trim();
-  const name=ev==='login'||ev==='logout'?'__'+ev:(st||'Déconnecté'),end=r.ms+r.d,last=segs[segs.length-1];
-  if(last&&last.n===name&&!name.startsWith('__')){last.e=Math.max(last.e,end);if(!SKIP.has(ev))last.a[ev]=(last.a[ev]||0)+r.d/1000}
-  else{const s={n:name,p:r.presence_name||'',s:r.ms,e:end,a:{}};if(!SKIP.has(ev)&&!name.startsWith('__'))s.a[ev]=r.d/1000;segs.push(s)}
+  const sess=ev==='login'||ev==='logout',c=sess?'':st?catOf(st,r.presence_name,ev):'off';
+  const name=sess?'__'+ev:c==='treat'?'En traitement':(st||'Déconnecté'),end=r.ms+r.d,last=segs[segs.length-1];
+  if(last&&last.n===name&&last.p===c&&!sess){last.e=Math.max(last.e,end);if(!SKIP.has(ev))last.a[ev]=(last.a[ev]||0)+r.d/1000;if(c==='treat'&&!last.st.includes(st))last.st.push(st)}
+  else{const s={n:name,p:c,st:c==='treat'?[st]:[],s:r.ms,e:end,a:{}};if(!SKIP.has(ev)&&!sess)s.a[ev]=r.d/1000;segs.push(s)}
  }
- return[...map.values()].map(b=>({u:b.u,day:b.day,segs:b.segs.map(s=>{const o={n:s.n,s:hms(s.s),e:hms(s.e),dur:(Math.min(s.e,86399999)-s.s)/1000};if(s.p)o.p=s.p;if(Object.keys(s.a).length)o.a=s.a;return o})}));
+ return[...map.values()].map(b=>({u:b.u,day:b.day,segs:b.segs.map(s=>{const o={n:s.n,s:hms(s.s),e:hms(s.e),dur:(Math.min(s.e,86399999)-s.s)/1000};if(s.p)o.p=s.p;if(s.st.length)o.st=s.st.join(', ');if(Object.keys(s.a).length)o.a=s.a;return o})}));
 }
 async function loadRange(){
  const base=API,key=$('wkey').value;
@@ -122,7 +129,7 @@ setTimeout(()=>{
 },0);
 
 const ACT={conversation:"conversation",wrapup:"post-appel",writing:"rédaction email",call_offered_to_agent:"appel présenté",dialing_to_contact:"numérotation",intercall:"inter-appel",email_assigned:"email attribué",hold:"attente",interrupt:"interruption",preview:"preview",missed_call_timeout:"appel manqué (délai)",missed_call_hang_up:"appel manqué (raccroché)",warm_transfer_wait:"transfert",in_conference:"conférence"};
-const col=p=>({available:'var(--av)',break:'var(--br)',away:'var(--aw)',working:'var(--wk)'}[p]||'var(--no)');
+const col=p=>({idle:'var(--av)',treat:'var(--wk)',bo:'var(--bo)',pause:'var(--br)'}[p]||'var(--no)');
 const sec=t=>{const[a,b,c]=t.split(':').map(Number);return a*3600+b*60+c};
 const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+'h':'')+String(m).padStart(h?2:1,'0')+'m'+String(x).padStart(2,'0')+'s'};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -136,22 +143,22 @@ const pct=(v,t)=>t?(Math.round(v/t*1000)/10).toString().replace('.',',')+' %':'�
 function dayData(b){
  const st=b.segs.filter(s=>!s.n.startsWith('__'));
  const gaps=[];let off=null;b.segs.forEach(s=>{if(s.n==='__logout')off=s.s;else if(s.n==='__login'&&off){gaps.push({n:'Déconnecté',s:off,e:s.s,dur:sec(s.s)-sec(off)});off=null}});
- const tot={},win={};[...st,...gaps].forEach(s=>{tot[s.n]=(tot[s.n]||0)+s.dur;win[s.n]=(win[s.n]||0)+ov(sec(s.s),sec(s.s)+s.dur)});
- return{st,gaps,tot,win};
+ const tot={},win={},cm={};[...st,...gaps].forEach(s=>{cm[s.n]=s.p;tot[s.n]=(tot[s.n]||0)+s.dur;win[s.n]=(win[s.n]||0)+ov(sec(s.s),sec(s.s)+s.dur)});
+ return{st,gaps,tot,win,cm};
 }
-function totals(tot,win){const W=Object.values(win).reduce((a,b)=>a+b,0);
- return `<div class="tot">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k)} : <b>${fmt(v)}</b> <em title="Part du temps entre 8h et 18h">${pct(win[k]||0,W)}</em></span>`).join('')}</div>`}
+function totals(tot,win,cm={}){const W=Object.values(win).reduce((a,b)=>a+b,0);
+ return `<div class="tot">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span><i class="sw" style="background:${col(cm[k])}"></i> ${esc(k)} : <b>${fmt(v)}</b> <em title="Part du temps entre 8h et 18h">${pct(win[k]||0,W)}</em></span>`).join('')}</div>`}
 const TICKS=Array.from({length:13},(_,i)=>`<span>${i===12?'23:59':i*2+'h'}</span>`).join('');
 function dayBlock(b){
- const{st,gaps,tot,win}=dayData(b),D=86400;
- const bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${sec(s.s)/D*100}%;width:${s.dur/D*100}%;background:${col(s.p)}"></i>`;
+ const{st,gaps,tot,win,cm}=dayData(b),D=86400;
+ const bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,st:s.st||null,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${sec(s.s)/D*100}%;width:${s.dur/D*100}%;background:${col(s.p)}"></i>`;
  const rows=b.segs.filter(s=>ses.checked||!s.n.startsWith('__')).map(s=>s.n.startsWith('__')
   ?`<tr class="ses"><td colspan="5">${s.n==='__login'?'▶ Connexion':'■ Déconnexion'} à ${s.s}</td></tr>`
     +(s.n==='__logout'&&gaps.find(g=>g.s===s.s)?(g=>`<tr title="${b.day} ${g.s} → ${g.e}"><td><i class="sw" style="background:var(--no)"></i> Déconnecté</td><td>${g.s.slice(0,8)}</td><td>${g.e.slice(0,8)}</td><td>${fmt(g.dur)}</td><td></td></tr>`)(gaps.find(g=>g.s===s.s)):'')
   :`<tr title="${b.day} ${s.s} → ${s.e}"><td><i class="sw" style="background:${col(s.p)}"></i> ${esc(s.n)}</td><td>${s.s.slice(0,8)}</td><td>${s.e.slice(0,8)}</td><td>${fmt(s.dur)}</td><td class="act">${s.a?Object.entries(s.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · '):''}</td></tr>`).join('');
  return `<div class="dayrow"><div class="dl"><b>${new Date(b.day+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b><small>${st.length} périodes · ${b.segs.filter(s=>s.n==='__login').length} connexion(s)</small></div>
  <div class="bar"><u style="left:0;width:${W0/D*100}%"></u><u style="left:${W1/D*100}%;right:0"></u>${gaps.map(bar).join('')+st.map(bar).join('')}</div><div class="axis">${TICKS}</div>
- ${totals(tot,win)}
+ ${totals(tot,win,cm)}
  <details><summary>Détail horodaté (${st.length} lignes)</summary><div class="wrap"><table><thead><tr><th>Statut</th><th>Début</th><th>Fin</th><th>Durée</th><th>Activités pendant le statut</th></tr></thead><tbody>${rows}</tbody></table></div></details></div>`;
 }
 function render(){
@@ -160,11 +167,11 @@ function render(){
  const by=new Map();L.forEach(b=>{if(!by.has(b.u))by.set(b.u,[]);by.get(b.u).push(b)});
  const users=[...by.keys()].sort((a,b)=>a.localeCompare(b)),auto=users.length===1;
  out.innerHTML=users.map(u=>{
-  const days=by.get(u).sort((a,b)=>a.day<b.day?-1:1),tot={},win={};
-  days.forEach(b=>{const d=dayData(b);for(const k in d.tot){tot[k]=(tot[k]||0)+d.tot[k];win[k]=(win[k]||0)+d.win[k]}});
+  const days=by.get(u).sort((a,b)=>a.day<b.day?-1:1),tot={},win={},cm={};
+  days.forEach(b=>{const d=dayData(b);Object.assign(cm,d.cm);for(const k in d.tot){tot[k]=(tot[k]||0)+d.tot[k];win[k]=(win[k]||0)+d.win[k]}});
   const open=auto||OPEN.has(u);
   return `<section class="day${open?' open':''}"><button class="ah" data-agent="${esc(u)}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><b>${esc(u)}</b><small>${days.length} jour(s) · cliquer pour ${open?'replier':'afficher les barres par jour'}</small></button>
-  ${totals(tot,win)}${open?days.map(dayBlock).join(''):''}</section>`}).join('');
+  ${totals(tot,win,cm)}${open?days.map(dayBlock).join(''):''}</section>`}).join('');
 }
 out.addEventListener('click',ev=>{const h=ev.target.closest('.ah');if(!h)return;const u=h.dataset.agent;OPEN.has(u)?OPEN.delete(u):OPEN.add(u);render()});
 [ag,dy,ses].forEach(e=>e.addEventListener('change',render));fillSel();render();
@@ -172,7 +179,7 @@ const tip=document.getElementById('tip');
 const exact=s=>{s=Number(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);return(h?h+' h ':'')+(h||m?m+' min ':'')+x.replace('.',',')+' s'};
 out.addEventListener('mousemove',ev=>{const el=ev.target.closest('.bar i');if(!el){tip.style.display='none';return}
  const t=JSON.parse(decodeURIComponent(el.dataset.tip)),dd=t.d.split('-').reverse().join('/');
- tip.innerHTML=`<b>${esc(t.n)}</b><br><span>${esc(t.u)}</span><br>Début : ${dd} ${t.s}<br>Fin : ${dd} ${t.e}<br>Durée : ${exact(t.dur)}`+(t.a?'<br><span>'+Object.entries(t.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · ')+'</span>':'');
+ tip.innerHTML=`<b>${esc(t.n)}</b>${t.st?' <span>(statut : '+esc(t.st)+')</span>':''}<br><span>${esc(t.u)}</span><br>Début : ${dd} ${t.s}<br>Fin : ${dd} ${t.e}<br>Durée : ${exact(t.dur)}`+(t.a?'<br><span>'+Object.entries(t.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · ')+'</span>':'');
  tip.style.display='block';const w=tip.offsetWidth;let x=ev.pageX+14;if(x+w>document.documentElement.clientWidth-8)x=ev.pageX-w-14;tip.style.left=x+'px';tip.style.top=(ev.pageY+14)+'px'});
 out.addEventListener('mouseleave',()=>tip.style.display='none');
 </script></body></html>
