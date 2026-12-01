@@ -34,9 +34,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:12px;margin-top:6px}
 tbody tr:hover td{background:var(--line)}
 </style></head><body><main>
 <h1>Chronologie des statuts agents</h1>
-<p class="sub" id="sub">Source : SFTP omnichannel/agent_logs (peopleware_adr) via Worker · heures de Paris</p>
+<p class="sub" id="sub">Source : logs agents Diabolocom · heures de Paris</p>
 <div class="ctl" id="cfg">
-<label>URL du Worker <input id="wurl" placeholder="https://diabolocom-statuts-agents.xxx.workers.dev" style="width:340px"></label>
 <label>Clé d'accès <input id="wkey" type="password" style="width:180px"></label>
 </div>
 <div class="ctl">
@@ -57,6 +56,7 @@ tbody tr:hover td{background:var(--line)}
 let DATA=[];
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const API=(new URLSearchParams(location.search).get('api')||'https://frosty-field-6ba6.andreas-trupin.workers.dev').replace(/\/+$/,'');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hms=ms=>{ms=Math.min(ms,86399999);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return`${pad(h)}:${pad(m)}:${pad(s)}.${String(ms%1000).padStart(3,'0')}`};
 const SKIP=new Set(['available','break','away','waiting','login','logout']);
@@ -81,9 +81,9 @@ function build(rows){
  return[...map.values()].map(b=>({u:b.u,day:b.day,segs:b.segs.map(s=>{const o={n:s.n,s:hms(s.s),e:hms(s.e),dur:(Math.min(s.e,86399999)-s.s)/1000};if(s.p)o.p=s.p;if(Object.keys(s.a).length)o.a=s.a;return o})}));
 }
 async function loadRange(){
- const base=$('wurl').value.trim().replace(/\/+$/,''),key=$('wkey').value;
- if(!base||!key){$('msg').textContent='Renseignez l\'URL du Worker et la clé d\'accès.';return}
- store.set('dbl_wurl',base);store.set('dbl_wkey',key);
+ const base=API,key=$('wkey').value;
+ if(!key){$('msg').textContent='Renseignez la clé d\'accès.';return}
+ store.set('dbl_wkey',key);
  const from=new Date($('from').value+'T12:00'),to=new Date($('to').value+'T12:00');
  if(isNaN(from)||isNaN(to)||from>to){$('msg').textContent='Période invalide.';return}
  const days=[];for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))days.push(iso(d));
@@ -93,19 +93,19 @@ async function loadRange(){
  try{
   for(const d of days){
    const r=await fetch(`${base}/agent-logs/${d}`,{headers:{'X-Access-Key':key}});
-   if(r.status===401)throw new Error('Clé d\'accès refusée par le Worker.');
+   if(r.status===401)throw new Error('Clé d\'accès refusée.');
    if(r.status===404){missing.push(d);continue}
    if(!r.ok)throw new Error(`Erreur ${r.status} pour le ${d}.`);
    rows.push(...parseCsv(await r.text()));
   }
   DATA=build(rows);fillSel();render();
   $('msg').textContent=`${DATA.length} journée(s) agent chargée(s) · mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`+(missing.length?` · pas de fichier : ${missing.join(', ')}`:'');
- }catch(e){$('msg').textContent=e.message||'Impossible de joindre le Worker.'}
+ }catch(e){$('msg').textContent=e.message||'Service de données injoignable.'}
  finally{$('load').disabled=$('refresh').disabled=false}
 }
 async function refreshToday(){
- const base=$('wurl').value.trim().replace(/\/+$/,''),key=$('wkey').value,today=iso(new Date());
- if(!base||!key){$('msg').textContent='Renseignez l\'URL du Worker et la clé d\'accès.';return}
+ const base=API,key=$('wkey').value,today=iso(new Date());
+ if(!key){$('msg').textContent='Renseignez la clé d\'accès.';return}
  $('load').disabled=$('refresh').disabled=true;$('msg').textContent='Régénération du fichier du jour côté Diabolocom…';
  try{const r=await fetch(`${base}/agent-logs/${today}/regenerate`,{method:'POST',headers:{'X-Access-Key':key}});
   if(!r.ok&&r.status!==202)throw new Error(`Régénération impossible (${r.status}).`)}
@@ -116,9 +116,9 @@ async function refreshToday(){
 setTimeout(()=>{
  const t=new Date(),f=new Date();f.setDate(t.getDate()-7);
  $('from').value=iso(f);$('to').value=iso(t);
- $('wurl').value=store.get('dbl_wurl')||'https://frosty-field-6ba6.andreas-trupin.workers.dev';$('wkey').value=store.get('dbl_wkey');
+ $('wkey').value=store.get('dbl_wkey');
  $('load').addEventListener('click',loadRange);$('refresh').addEventListener('click',refreshToday);
- if($('wurl').value&&$('wkey').value)loadRange();
+ if($('wkey').value)loadRange();
 },0);
 
 const ACT={conversation:"conversation",wrapup:"post-appel",writing:"rédaction email",call_offered_to_agent:"appel présenté",dialing_to_contact:"numérotation",intercall:"inter-appel",email_assigned:"email attribué",hold:"attente",interrupt:"interruption",preview:"preview",missed_call_timeout:"appel manqué (délai)",missed_call_hang_up:"appel manqué (raccroché)",warm_transfer_wait:"transfert",in_conference:"conférence"};
@@ -156,7 +156,7 @@ function dayBlock(b){
 }
 function render(){
  const L=DATA.filter(d=>(!ag.value||d.u===ag.value)&&(!dy.value||d.day===dy.value));
- if(!L.length){out.innerHTML='<p class="sub">'+(DATA.length?'Aucune activité pour cette sélection.':"Renseignez l’URL du Worker et la clé, puis cliquez sur Charger.")+'</p>';return}
+ if(!L.length){out.innerHTML='<p class="sub">'+(DATA.length?'Aucune activité pour cette sélection.':"Renseignez la clé d’accès, puis cliquez sur Charger.")+'</p>';return}
  const by=new Map();L.forEach(b=>{if(!by.has(b.u))by.set(b.u,[]);by.get(b.u).push(b)});
  const users=[...by.keys()].sort((a,b)=>a.localeCompare(b)),auto=users.length===1;
  out.innerHTML=users.map(u=>{
