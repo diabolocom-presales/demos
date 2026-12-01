@@ -14,6 +14,11 @@ select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-r
 .leg{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:12px;margin-bottom:18px}.leg span{display:flex;gap:6px;align-items:center}.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
 .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .dh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}.dh b{font-size:15px}.dh small{color:var(--mut)}
+.ah{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.ah b{font-size:15px}.ah small{color:var(--mut)}.ah:hover b{text-decoration:underline}.ah:focus-visible{outline:2px solid var(--wk);outline-offset:4px;border-radius:4px}
+.chev{display:inline-block;width:12px;color:var(--mut)}
+.dayrow{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.dl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.dl b{font-weight:500;display:inline-block}.dl b::first-letter{text-transform:uppercase}.dl small{color:var(--mut)}
+.bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.18) 4px 6px)}
+.tot em{font-style:normal;color:var(--fg);opacity:.75}
 .bar{position:relative;height:22px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}
 .bar i{position:absolute;top:0;bottom:0;min-width:1px}
 .axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-bottom:10px}
@@ -44,7 +49,7 @@ tbody tr:hover td{background:var(--line)}
 <label>Jour <select id="dy"></select></label>
 <label><input type="checkbox" id="ses" checked> Afficher connexions/déconnexions</label>
 </div>
-<div class="leg"><span><i class="sw" style="background:var(--av)"></i>Disponible</span><span><i class="sw" style="background:var(--br)"></i>Pause / indisponible</span><span><i class="sw" style="background:var(--aw)"></i>Absent</span><span><i class="sw" style="background:var(--wk)"></i>En traitement</span><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:var(--line);outline:1px solid var(--no)"></i>Hors journée</span></div>
+<div class="leg"><span><i class="sw" style="background:var(--av)"></i>Disponible</span><span><i class="sw" style="background:var(--br)"></i>Pause / indisponible</span><span><i class="sw" style="background:var(--aw)"></i>Absent</span><span><i class="sw" style="background:var(--wk)"></i>En traitement</span><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--no) 3px 4px)"></i>Hors journée (avant 8h, après 18h)</span><span>% = part du temps entre 8h et 18h</span></div>
 <div id="out"></div>
 <div id="tip" role="tooltip"></div>
 </main>
@@ -125,27 +130,43 @@ const ag=document.getElementById('ag'),dy=document.getElementById('dy'),ses=docu
 function fillSel(){const agents=[...new Set(DATA.map(d=>d.u))].sort(),days=[...new Set(DATA.map(d=>d.day))].sort();const a0=ag.value,d0=dy.value;
 ag.innerHTML='<option value="">Tous les agents ('+agents.length+')</option>'+agents.map(a=>`<option>${esc(a)}</option>`).join('');
 dy.innerHTML='<option value="">Tous les jours</option>'+days.map(d=>`<option>${d}</option>`).join('');ag.value=agents.includes(a0)?a0:'';dy.value=days.includes(d0)?d0:'';}
-function render(){
- const L=DATA.filter(d=>(!ag.value||d.u===ag.value)&&(!dy.value||d.day===dy.value)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.u.localeCompare(b.u));
- if(!L.length){out.innerHTML='<p class="sub">'+(DATA.length?'Aucune activité pour cette sélection.':"Renseignez l’URL du Worker et la clé, puis cliquez sur Charger.")+'</p>';return}
- out.innerHTML=L.map(b=>{
-  const st=b.segs.filter(s=>!s.n.startsWith('__'));
-  const t0=Math.min(...b.segs.map(s=>sec(s.s))),t1=Math.max(...b.segs.map(s=>sec(s.e)));
-  const h0=Math.floor(t0/3600),h1=Math.min(24,Math.ceil(Math.max(t1,t0+1)/3600)),span=(h1-h0)*3600||3600;
-  const gaps=[];let off=null;b.segs.forEach(s=>{if(s.n==='__logout')off=s.s;else if(s.n==='__login'&&off){gaps.push({n:'Déconnecté',s:off,e:s.s,dur:sec(s.s)-sec(off)});off=null}});
-  const bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${(sec(s.s)-h0*3600)/span*100}%;width:${s.dur/span*100}%;background:${col(s.p)}"></i>`;
-  const bars=gaps.map(bar).join('')+st.map(bar).join('');
-  const ticks=[];for(let h=h0;h<=h1;h+=Math.max(1,Math.ceil((h1-h0)/8)))ticks.push(`<span>${h}h</span>`);
-  const tot={};st.forEach(s=>tot[s.n]=(tot[s.n]||0)+s.dur);
-  const rows=b.segs.filter(s=>ses.checked||!s.n.startsWith('__')).map(s=>s.n.startsWith('__')
-   ?`<tr class="ses"><td colspan="5">${s.n==='__login'?'▶ Connexion':'■ Déconnexion'} à ${s.s}</td></tr>`
-     +(s.n==='__logout'&&gaps.find(g=>g.s===s.s)?(g=>`<tr title="${b.day} ${g.s} → ${g.e}"><td><i class="sw" style="background:var(--no)"></i> Déconnecté</td><td>${g.s.slice(0,8)}</td><td>${g.e.slice(0,8)}</td><td>${fmt(g.dur)}</td><td></td></tr>`)(gaps.find(g=>g.s===s.s)):'')
-   :`<tr title="${b.day} ${s.s} → ${s.e}"><td><i class="sw" style="background:${col(s.p)}"></i> ${esc(s.n)}</td><td>${s.s.slice(0,8)}</td><td>${s.e.slice(0,8)}</td><td>${fmt(s.dur)}</td><td class="act">${s.a?Object.entries(s.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · '):''}</td></tr>`).join('');
-  return `<section class="day"><div class="dh"><b>${esc(b.u)} — ${new Date(b.day+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b><small>${st.length} périodes de statut · ${b.segs.filter(s=>s.n==='__login').length} connexion(s)</small></div>
-  <div class="bar">${bars}</div><div class="axis">${ticks.join('')}</div>
-  <div class="tot">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k)} : <b>${fmt(v)}</b></span>`).join('')}</div>
-  <details ${L.length<=3?'open':''}><summary>Détail horodaté (${st.length} lignes)</summary><div class="wrap"><table><thead><tr><th>Statut</th><th>Début</th><th>Fin</th><th>Durée</th><th>Activités pendant le statut</th></tr></thead><tbody>${rows}</tbody></table></div></details></section>`}).join('');
+const W0=8*3600,W1=18*3600,OPEN=new Set();
+const ov=(a,b)=>Math.max(0,Math.min(b,W1)-Math.max(a,W0));
+const pct=(v,t)=>t?(Math.round(v/t*1000)/10).toString().replace('.',',')+' %':'–';
+function dayData(b){
+ const st=b.segs.filter(s=>!s.n.startsWith('__'));
+ const gaps=[];let off=null;b.segs.forEach(s=>{if(s.n==='__logout')off=s.s;else if(s.n==='__login'&&off){gaps.push({n:'Déconnecté',s:off,e:s.s,dur:sec(s.s)-sec(off)});off=null}});
+ const tot={},win={};[...st,...gaps].forEach(s=>{tot[s.n]=(tot[s.n]||0)+s.dur;win[s.n]=(win[s.n]||0)+ov(sec(s.s),sec(s.s)+s.dur)});
+ return{st,gaps,tot,win};
 }
+function totals(tot,win){const W=Object.values(win).reduce((a,b)=>a+b,0);
+ return `<div class="tot">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k)} : <b>${fmt(v)}</b> <em title="Part du temps entre 8h et 18h">${pct(win[k]||0,W)}</em></span>`).join('')}</div>`}
+const TICKS=Array.from({length:13},(_,i)=>`<span>${i===12?'23:59':i*2+'h'}</span>`).join('');
+function dayBlock(b){
+ const{st,gaps,tot,win}=dayData(b),D=86400;
+ const bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${sec(s.s)/D*100}%;width:${s.dur/D*100}%;background:${col(s.p)}"></i>`;
+ const rows=b.segs.filter(s=>ses.checked||!s.n.startsWith('__')).map(s=>s.n.startsWith('__')
+  ?`<tr class="ses"><td colspan="5">${s.n==='__login'?'▶ Connexion':'■ Déconnexion'} à ${s.s}</td></tr>`
+    +(s.n==='__logout'&&gaps.find(g=>g.s===s.s)?(g=>`<tr title="${b.day} ${g.s} → ${g.e}"><td><i class="sw" style="background:var(--no)"></i> Déconnecté</td><td>${g.s.slice(0,8)}</td><td>${g.e.slice(0,8)}</td><td>${fmt(g.dur)}</td><td></td></tr>`)(gaps.find(g=>g.s===s.s)):'')
+  :`<tr title="${b.day} ${s.s} → ${s.e}"><td><i class="sw" style="background:${col(s.p)}"></i> ${esc(s.n)}</td><td>${s.s.slice(0,8)}</td><td>${s.e.slice(0,8)}</td><td>${fmt(s.dur)}</td><td class="act">${s.a?Object.entries(s.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · '):''}</td></tr>`).join('');
+ return `<div class="dayrow"><div class="dl"><b>${new Date(b.day+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b><small>${st.length} périodes · ${b.segs.filter(s=>s.n==='__login').length} connexion(s)</small></div>
+ <div class="bar"><u style="left:0;width:${W0/D*100}%"></u><u style="left:${W1/D*100}%;right:0"></u>${gaps.map(bar).join('')+st.map(bar).join('')}</div><div class="axis">${TICKS}</div>
+ ${totals(tot,win)}
+ <details><summary>Détail horodaté (${st.length} lignes)</summary><div class="wrap"><table><thead><tr><th>Statut</th><th>Début</th><th>Fin</th><th>Durée</th><th>Activités pendant le statut</th></tr></thead><tbody>${rows}</tbody></table></div></details></div>`;
+}
+function render(){
+ const L=DATA.filter(d=>(!ag.value||d.u===ag.value)&&(!dy.value||d.day===dy.value));
+ if(!L.length){out.innerHTML='<p class="sub">'+(DATA.length?'Aucune activité pour cette sélection.':"Renseignez l’URL du Worker et la clé, puis cliquez sur Charger.")+'</p>';return}
+ const by=new Map();L.forEach(b=>{if(!by.has(b.u))by.set(b.u,[]);by.get(b.u).push(b)});
+ const users=[...by.keys()].sort((a,b)=>a.localeCompare(b)),auto=users.length===1;
+ out.innerHTML=users.map(u=>{
+  const days=by.get(u).sort((a,b)=>a.day<b.day?-1:1),tot={},win={};
+  days.forEach(b=>{const d=dayData(b);for(const k in d.tot){tot[k]=(tot[k]||0)+d.tot[k];win[k]=(win[k]||0)+d.win[k]}});
+  const open=auto||OPEN.has(u);
+  return `<section class="day${open?' open':''}"><button class="ah" data-agent="${esc(u)}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><b>${esc(u)}</b><small>${days.length} jour(s) · cliquer pour ${open?'replier':'afficher les barres par jour'}</small></button>
+  ${totals(tot,win)}${open?days.map(dayBlock).join(''):''}</section>`}).join('');
+}
+out.addEventListener('click',ev=>{const h=ev.target.closest('.ah');if(!h)return;const u=h.dataset.agent;OPEN.has(u)?OPEN.delete(u):OPEN.add(u);render()});
 [ag,dy,ses].forEach(e=>e.addEventListener('change',render));fillSel();render();
 const tip=document.getElementById('tip');
 const exact=s=>{s=Number(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);return(h?h+' h ':'')+(h||m?m+' min ':'')+x.replace('.',',')+' s'};
