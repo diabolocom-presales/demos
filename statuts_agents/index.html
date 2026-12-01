@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statuts agents</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fcfcfb;--fg:#1a1a19;--mut:#6b6a66;--line:#e4e3dd;--card:#fff;--av:#1baf7a;--br:#eda100;--aw:#eb6834;--wk:#2a78d6;--no:#b4b2a9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--fg:#f0efec;--mut:#a3a29c;--line:#2c2c2a;--card:#1d1d1c;--no:#5f5e5a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}button:hover{border-color:var(--mut)}button:disabled{opacity:.6;cursor:wait}
+select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:12px;margin-bottom:18px}.leg span{display:flex;gap:6px;align-items:center}.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.dh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}.dh b{font-size:15px}.dh small{color:var(--mut)}
+.bar{position:relative;height:22px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}
+.bar i{position:absolute;top:0;bottom:0;min-width:1px}
+.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}tr.ses td{color:var(--mut);font-size:12px;background:transparent}
+.act{color:var(--mut);font-size:12px}.tot{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-top:8px}
+details summary{cursor:pointer;color:var(--mut);font-size:12px;margin-top:6px}
+.wrap{overflow-x:auto}
+.bar i:hover{filter:brightness(1.15);outline:2px solid var(--fg);z-index:2}
+#tip{position:absolute;display:none;pointer-events:none;z-index:10;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12);font-variant-numeric:tabular-nums;white-space:nowrap}
+#tip b{font-size:13px}#tip span{color:var(--mut)}
+tbody tr:hover td{background:var(--line)}
+</style></head><body><main>
+<h1>Chronologie des statuts agents</h1>
+<p class="sub" id="sub">Source : SFTP omnichannel/agent_logs (peopleware_adr) via Worker · heures de Paris</p>
+<div class="ctl" id="cfg">
+<label>URL du Worker <input id="wurl" placeholder="https://diabolocom-statuts-agents.xxx.workers.dev" style="width:340px"></label>
+<label>Clé d'accès <input id="wkey" type="password" style="width:180px"></label>
+</div>
+<div class="ctl">
+<label>Du <input type="date" id="from"></label><label>au <input type="date" id="to"></label>
+<button id="load">Charger</button><button id="refresh" title="Régénère le fichier du jour côté Diabolocom puis recharge">Rafraîchir (données du jour)</button>
+<span id="msg" class="act"></span>
+</div>
+<div class="ctl">
+<label>Agent <select id="ag"></select></label>
+<label>Jour <select id="dy"></select></label>
+<label><input type="checkbox" id="ses" checked> Afficher connexions/déconnexions</label>
+</div>
+<div class="leg"><span><i class="sw" style="background:var(--av)"></i>Disponible</span><span><i class="sw" style="background:var(--br)"></i>Pause / indisponible</span><span><i class="sw" style="background:var(--aw)"></i>Absent</span><span><i class="sw" style="background:var(--wk)"></i>En traitement</span><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:var(--line);outline:1px solid var(--no)"></i>Hors journée</span></div>
+<div id="out"></div>
+<div id="tip" role="tooltip"></div>
+</main>
+<script>
+let DATA=[];
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hms=ms=>{ms=Math.min(ms,86399999);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return`${pad(h)}:${pad(m)}:${pad(s)}.${String(ms%1000).padStart(3,'0')}`};
+const SKIP=new Set(['available','break','away','waiting','login','logout']);
+
+function parseCsv(txt){
+ const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return[];
+ const head=lines[0].split(';');
+ return lines.slice(1).map(l=>{const c=l.split(';'),o={};head.forEach((h,i)=>o[h]=c[i]??'');return o});
+}
+function build(rows){
+ rows.forEach(r=>{const m=r.date.match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+):(\d+)(?:\.(\d+))?/);
+  r.day=`${m[3]}-${m[2]}-${m[1]}`;r.ms=((+m[4]*60+ +m[5])*60+ +m[6])*1000+ +(m[7]||0);r.d=+r.duration||0;r.eid=+r.event_id||0});
+ rows.sort((a,b)=>a.user_name.localeCompare(b.user_name)||a.day.localeCompare(b.day)||a.ms-b.ms||a.eid-b.eid);
+ const map=new Map();
+ for(const r of rows){
+  const k=r.user_name+'|'+r.day;if(!map.has(k))map.set(k,{u:r.user_name,day:r.day,segs:[]});
+  const segs=map.get(k).segs,ev=r.event,st=(r.status_name||'').trim();
+  const name=ev==='login'||ev==='logout'?'__'+ev:(st||'Déconnecté'),end=r.ms+r.d,last=segs[segs.length-1];
+  if(last&&last.n===name&&!name.startsWith('__')){last.e=Math.max(last.e,end);if(!SKIP.has(ev))last.a[ev]=(last.a[ev]||0)+r.d/1000}
+  else{const s={n:name,p:r.presence_name||'',s:r.ms,e:end,a:{}};if(!SKIP.has(ev)&&!name.startsWith('__'))s.a[ev]=r.d/1000;segs.push(s)}
+ }
+ return[...map.values()].map(b=>({u:b.u,day:b.day,segs:b.segs.map(s=>{const o={n:s.n,s:hms(s.s),e:hms(s.e),dur:(Math.min(s.e,86399999)-s.s)/1000};if(s.p)o.p=s.p;if(Object.keys(s.a).length)o.a=s.a;return o})}));
+}
+async function loadRange(){
+ const base=$('wurl').value.trim().replace(/\/+$/,''),key=$('wkey').value;
+ if(!base||!key){$('msg').textContent='Renseignez l\'URL du Worker et la clé d\'accès.';return}
+ store.set('dbl_wurl',base);store.set('dbl_wkey',key);
+ const from=new Date($('from').value+'T12:00'),to=new Date($('to').value+'T12:00');
+ if(isNaN(from)||isNaN(to)||from>to){$('msg').textContent='Période invalide.';return}
+ const days=[];for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))days.push(iso(d));
+ if(days.length>31){$('msg').textContent='31 jours maximum.';return}
+ $('load').disabled=$('refresh').disabled=true;$('msg').textContent=`Chargement de ${days.length} jour(s)…`;
+ const rows=[],missing=[];
+ try{
+  for(const d of days){
+   const r=await fetch(`${base}/agent-logs/${d}`,{headers:{'X-Access-Key':key}});
+   if(r.status===401)throw new Error('Clé d\'accès refusée par le Worker.');
+   if(r.status===404){missing.push(d);continue}
+   if(!r.ok)throw new Error(`Erreur ${r.status} pour le ${d}.`);
+   rows.push(...parseCsv(await r.text()));
+  }
+  DATA=build(rows);fillSel();render();
+  $('msg').textContent=`${DATA.length} journée(s) agent chargée(s) · mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`+(missing.length?` · pas de fichier : ${missing.join(', ')}`:'');
+ }catch(e){$('msg').textContent=e.message||'Impossible de joindre le Worker.'}
+ finally{$('load').disabled=$('refresh').disabled=false}
+}
+async function refreshToday(){
+ const base=$('wurl').value.trim().replace(/\/+$/,''),key=$('wkey').value,today=iso(new Date());
+ if(!base||!key){$('msg').textContent='Renseignez l\'URL du Worker et la clé d\'accès.';return}
+ $('load').disabled=$('refresh').disabled=true;$('msg').textContent='Régénération du fichier du jour côté Diabolocom…';
+ try{const r=await fetch(`${base}/agent-logs/${today}/regenerate`,{method:'POST',headers:{'X-Access-Key':key}});
+  if(!r.ok&&r.status!==202)throw new Error(`Régénération impossible (${r.status}).`)}
+ catch(e){$('msg').textContent=e.message;$('load').disabled=$('refresh').disabled=false;return}
+ if($('to').value<today)$('to').value=today;
+ await loadRange();
+}
+setTimeout(()=>{
+ const t=new Date(),f=new Date();f.setDate(t.getDate()-7);
+ $('from').value=iso(f);$('to').value=iso(t);
+ $('wurl').value=store.get('dbl_wurl')||'https://frosty-field-6ba6.andreas-trupin.workers.dev';$('wkey').value=store.get('dbl_wkey');
+ $('load').addEventListener('click',loadRange);$('refresh').addEventListener('click',refreshToday);
+ if($('wurl').value&&$('wkey').value)loadRange();
+},0);
+
+const ACT={conversation:"conversation",wrapup:"post-appel",writing:"rédaction email",call_offered_to_agent:"appel présenté",dialing_to_contact:"numérotation",intercall:"inter-appel",email_assigned:"email attribué",hold:"attente",interrupt:"interruption",preview:"preview",missed_call_timeout:"appel manqué (délai)",missed_call_hang_up:"appel manqué (raccroché)",warm_transfer_wait:"transfert",in_conference:"conférence"};
+const col=p=>({available:'var(--av)',break:'var(--br)',away:'var(--aw)',working:'var(--wk)'}[p]||'var(--no)');
+const sec=t=>{const[a,b,c]=t.split(':').map(Number);return a*3600+b*60+c};
+const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+'h':'')+String(m).padStart(h?2:1,'0')+'m'+String(x).padStart(2,'0')+'s'};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ag=document.getElementById('ag'),dy=document.getElementById('dy'),ses=document.getElementById('ses'),out=document.getElementById('out');
+function fillSel(){const agents=[...new Set(DATA.map(d=>d.u))].sort(),days=[...new Set(DATA.map(d=>d.day))].sort();const a0=ag.value,d0=dy.value;
+ag.innerHTML='<option value="">Tous les agents ('+agents.length+')</option>'+agents.map(a=>`<option>${esc(a)}</option>`).join('');
+dy.innerHTML='<option value="">Tous les jours</option>'+days.map(d=>`<option>${d}</option>`).join('');ag.value=agents.includes(a0)?a0:'';dy.value=days.includes(d0)?d0:'';}
+function render(){
+ const L=DATA.filter(d=>(!ag.value||d.u===ag.value)&&(!dy.value||d.day===dy.value)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.u.localeCompare(b.u));
+ if(!L.length){out.innerHTML='<p class="sub">'+(DATA.length?'Aucune activité pour cette sélection.':"Renseignez l’URL du Worker et la clé, puis cliquez sur Charger.")+'</p>';return}
+ out.innerHTML=L.map(b=>{
+  const st=b.segs.filter(s=>!s.n.startsWith('__'));
+  const t0=Math.min(...b.segs.map(s=>sec(s.s))),t1=Math.max(...b.segs.map(s=>sec(s.e)));
+  const h0=Math.floor(t0/3600),h1=Math.min(24,Math.ceil(Math.max(t1,t0+1)/3600)),span=(h1-h0)*3600||3600;
+  const gaps=[];let off=null;b.segs.forEach(s=>{if(s.n==='__logout')off=s.s;else if(s.n==='__login'&&off){gaps.push({n:'Déconnecté',s:off,e:s.s,dur:sec(s.s)-sec(off)});off=null}});
+  const bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${(sec(s.s)-h0*3600)/span*100}%;width:${s.dur/span*100}%;background:${col(s.p)}"></i>`;
+  const bars=gaps.map(bar).join('')+st.map(bar).join('');
+  const ticks=[];for(let h=h0;h<=h1;h+=Math.max(1,Math.ceil((h1-h0)/8)))ticks.push(`<span>${h}h</span>`);
+  const tot={};st.forEach(s=>tot[s.n]=(tot[s.n]||0)+s.dur);
+  const rows=b.segs.filter(s=>ses.checked||!s.n.startsWith('__')).map(s=>s.n.startsWith('__')
+   ?`<tr class="ses"><td colspan="5">${s.n==='__login'?'▶ Connexion':'■ Déconnexion'} à ${s.s}</td></tr>`
+     +(s.n==='__logout'&&gaps.find(g=>g.s===s.s)?(g=>`<tr title="${b.day} ${g.s} → ${g.e}"><td><i class="sw" style="background:var(--no)"></i> Déconnecté</td><td>${g.s.slice(0,8)}</td><td>${g.e.slice(0,8)}</td><td>${fmt(g.dur)}</td><td></td></tr>`)(gaps.find(g=>g.s===s.s)):'')
+   :`<tr title="${b.day} ${s.s} → ${s.e}"><td><i class="sw" style="background:${col(s.p)}"></i> ${esc(s.n)}</td><td>${s.s.slice(0,8)}</td><td>${s.e.slice(0,8)}</td><td>${fmt(s.dur)}</td><td class="act">${s.a?Object.entries(s.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · '):''}</td></tr>`).join('');
+  return `<section class="day"><div class="dh"><b>${esc(b.u)} — ${new Date(b.day+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b><small>${st.length} périodes de statut · ${b.segs.filter(s=>s.n==='__login').length} connexion(s)</small></div>
+  <div class="bar">${bars}</div><div class="axis">${ticks.join('')}</div>
+  <div class="tot">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k)} : <b>${fmt(v)}</b></span>`).join('')}</div>
+  <details ${L.length<=3?'open':''}><summary>Détail horodaté (${st.length} lignes)</summary><div class="wrap"><table><thead><tr><th>Statut</th><th>Début</th><th>Fin</th><th>Durée</th><th>Activités pendant le statut</th></tr></thead><tbody>${rows}</tbody></table></div></details></section>`}).join('');
+}
+[ag,dy,ses].forEach(e=>e.addEventListener('change',render));fillSel();render();
+const tip=document.getElementById('tip');
+const exact=s=>{s=Number(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);return(h?h+' h ':'')+(h||m?m+' min ':'')+x.replace('.',',')+' s'};
+out.addEventListener('mousemove',ev=>{const el=ev.target.closest('.bar i');if(!el){tip.style.display='none';return}
+ const t=JSON.parse(decodeURIComponent(el.dataset.tip)),dd=t.d.split('-').reverse().join('/');
+ tip.innerHTML=`<b>${esc(t.n)}</b><br><span>${esc(t.u)}</span><br>Début : ${dd} ${t.s}<br>Fin : ${dd} ${t.e}<br>Durée : ${exact(t.dur)}`+(t.a?'<br><span>'+Object.entries(t.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · ')+'</span>':'');
+ tip.style.display='block';const w=tip.offsetWidth;let x=ev.pageX+14;if(x+w>document.documentElement.clientWidth-8)x=ev.pageX-w-14;tip.style.left=x+'px';tip.style.top=(ev.pageY+14)+'px'});
+out.addEventListener('mouseleave',()=>tip.style.display='none');
+</script></body></html>
