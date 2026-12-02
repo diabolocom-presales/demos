@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script conseiller - Groupama · Attestation scolaire CRC</title>
+<style>
+:root{
+  --g:#00704A;--gd:#00513A;--gl:#EAF5EF;--gb:#C4E2D3;--ok:#00965A;
+  --bg:#F3F5F4;--txt:#1E2B25;--mut:#68766F;--line:#E1E7E4;
+  --wa:#9A5A10;--wabg:#FDF4E8;--inf:#2D5E86;--infbg:#EEF4F9;--red:#B3261E;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;color:var(--txt);padding:12px}
+.wrap{max-width:660px}
+button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.s{width:13px;height:13px}
+.mut{color:var(--mut)}
+
+
+/* carte sociétaire */
+.cli{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:10px 12px;margin-bottom:8px}
+.cli .h{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;flex:none}
+.cli .nm{font-size:14px;font-weight:bold}
+.cli .sb{font-size:11.5px;color:var(--mut)}
+.logo{margin-left:auto;height:34px;width:auto;max-width:120px;object-fit:contain;flex:none}
+.idb{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:bold;border-radius:4px;padding:3px 7px;background:var(--wabg);color:var(--wa);white-space:nowrap}
+.idb.on{background:var(--gl);color:var(--ok)}
+.flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:4px;padding:3px 7px;background:var(--bg);color:var(--gd)}
+.flag.inf{background:var(--infbg);color:var(--inf)}
+
+/* onglets */
+.tabs{display:flex;gap:2px;background:#fff;border-radius:10px 10px 0 0;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:0 6px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:9px 8px 8px;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--g);font-weight:bold;border-bottom-color:var(--g)}
+.tabs .prog{margin-left:auto;align-self:center;font-size:11px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tabs .prog i{display:block;width:60px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.tabs .prog i b{display:block;height:100%;width:0;background:var(--ok);transition:.3s}
+.body{background:#fff;border-radius:0 0 10px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:10px}
+.view{display:none}.view.on{display:block}
+
+/* étapes (accordéon) */
+.st{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;overflow:hidden;transition:border-color .2s}
+.st:last-child{margin-bottom:0}
+.st.open{border-color:var(--gb)}
+.st>header{display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer;user-select:none}
+.st>header:hover{background:#FAFBFA}
+.st .num{width:20px;height:20px;border-radius:50%;border:1.5px solid #B8C5BF;color:var(--mut);font-size:10.5px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex:none}
+.st.open .num{border-color:var(--g);color:var(--g)}
+.st.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.st .tt{font-weight:bold;font-size:12.5px}
+.st .sum{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.st.done .sum{color:var(--ok)}
+.st .chev{margin-left:auto;color:var(--mut);transition:.2s}
+.st.open .chev{transform:rotate(180deg)}
+.st>.bd{display:none;padding:2px 10px 10px}
+.st.open>.bd{display:block;animation:f .18s}
+@keyframes f{from{opacity:0}}
+
+.say{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--gd);background:var(--gl);border-radius:6px;padding:6px 8px;margin:6px 0}
+.say svg{margin-top:2px;color:var(--g)}
+.say span{font-style:italic}
+.lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:8px 0 4px;font-weight:bold}
+
+/* champs */
+.fld{display:grid;grid-template-columns:118px 1fr;gap:6px;align-items:start;padding:4px 0}
+.fld>label{font-size:11.5px;color:var(--mut);padding-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 8px;font-size:11.5px;transition:.12s}
+.pill:hover{border-color:var(--g)}
+.pill.on{background:var(--g);border-color:var(--g);color:#fff}
+select,textarea,input[type=text]{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:12px;background:#fff;color:var(--txt)}
+textarea{resize:vertical;min-height:58px;background:#FAFBFA}
+
+/* checklist */
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;align-items:center;gap:8px;padding:5px 2px;cursor:pointer;user-select:none;font-size:12px}
+.chk .bx{width:15px;height:15px;border:1.5px solid #B8C5BF;border-radius:3px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.chk .bx svg{width:10px;height:10px;stroke-width:3;opacity:0}
+.chk li.on .bx{background:var(--ok);border-color:var(--ok)}
+.chk li.on .bx svg{opacity:1}
+.chk .v{margin-left:auto;color:var(--mut);font-size:11.5px}
+
+/* garanties */
+.cov{list-style:none;margin:0;padding:0}
+.cov li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.cov li:last-child{border:0}
+.cov li svg{margin-top:1px}
+.cov .ok svg{color:var(--ok)}
+.cov .wa svg{color:var(--wa)}.cov .wa{color:var(--wa)}
+.cov .in svg{color:var(--inf)}
+
+/* actions */
+.acts{border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.act{display:flex;align-items:center;gap:9px;padding:7px 8px;border-bottom:1px solid var(--line)}
+.act:last-child{border:0}
+.act .ic{width:26px;height:26px;border-radius:6px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;flex:none}
+.act .tx{flex:1;min-width:0}
+.act .tx b{display:block;font-size:12px}
+.act .tx span{display:block;font-size:11px;color:var(--mut)}
+.act .tag{font-size:9.5px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:var(--g);background:var(--gl);border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+.act .go{flex:none;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:5px;padding:4px 9px;font-size:11.5px;font-weight:bold;min-width:74px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.act .go:hover{background:var(--gl)}
+.act.done{background:#F6FBF8}
+.act.done .ic{background:var(--ok);color:#fff}
+.act.done .tx span{color:var(--ok)}
+.act.done .go{background:var(--ok);border-color:var(--ok);color:#fff;cursor:default}
+.slots{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.spin{width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+
+/* message */
+.msg{border:1px solid var(--line);border-radius:7px;padding:8px;margin-top:8px}
+.msg .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.msg .hd b{font-size:12px;display:flex;align-items:center;gap:6px}
+.msg .to{font-size:11px;color:var(--mut)}
+.msg .ft{display:flex;align-items:center;gap:8px;margin-top:6px}
+.msg .ft .cnt{font-size:11px;color:var(--mut)}
+
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:6px;padding:6px 11px;font-weight:bold;font-size:12px;background:var(--g);color:#fff}
+.btn:hover{background:var(--gd)}
+.btn.gh{background:#fff;color:var(--g);border:1px solid var(--gb)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.fin{background:var(--ok);opacity:1}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row .btn:last-child{margin-left:auto}
+
+/* listes annexes */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{width:28px;color:var(--g)}
+.tbl b,.tbl .mut{display:block}
+.tbl .r{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;margin-top:4px}
+.kv span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:flex;gap:9px;padding:6px 0;font-size:12px}
+.tl .ic{width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--g);display:flex;align-items:center;justify-content:center;flex:none}
+.tl b{display:block}
+.tl .w{margin-left:auto;font-size:11px;color:var(--mut);white-space:nowrap}
+.kb{border:1px solid var(--line);border-radius:6px;margin-top:5px}
+.kb summary{padding:7px 9px;cursor:pointer;font-weight:bold;font-size:12px;list-style:none;display:flex;align-items:center;gap:7px}
+.kb summary::-webkit-details-marker{display:none}
+.kb summary svg{color:var(--g)}
+.kb div{padding:0 9px 8px 31px;font-size:12px;color:var(--mut)}
+
+.done-box{display:none;align-items:center;gap:9px;margin-top:8px;background:var(--gl);border-radius:7px;padding:9px 10px;color:var(--gd)}
+.done-box svg{width:20px;height:20px;color:var(--ok)}
+
+.toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-14px);opacity:0;display:flex;align-items:center;gap:8px;background:var(--gd);color:#fff;padding:8px 13px;border-radius:7px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:.22s;pointer-events:none;max-width:calc(100% - 24px);z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:420px){
+  body{padding:8px}
+  .fld{grid-template-columns:1fr;gap:3px}
+  .fld>label{padding:0}
+  .tabs .prog{display:none}
+}
+@media (max-width:380px){
+  .tabs{padding:0 2px;gap:0}
+  .tabs button{flex:1;min-width:0;flex-direction:column;gap:2px;padding:7px 1px 6px;font-size:10.5px}
+  .tabs button svg{width:15px;height:15px}
+  .cli .h{align-items:flex-start}
+  .logo{height:26px;max-width:90px}
+  body{font-size:12px}
+  .pill{padding:3px 6px;font-size:11px}
+  .act .tx b{font-size:11.5px}
+  .tbl{font-size:11.5px}
+  .kv{font-size:11.5px}
+  .act{gap:7px;padding:7px 6px}
+  .act .ic{width:22px;height:22px}
+  .act .go{min-width:0;padding:4px 7px}
+  .act .tag{display:none}
+  .msg .to{width:100%}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-say" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6M9 13h6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2M18 17v2M7 14h.01M17 14h.01"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<!-- CLIENT -->
+<div class="cli">
+  <div class="h">
+    <div class="av">PH</div>
+    <div><div class="nm">Paul Henry</div><div class="sb">Sociétaire n° GLB-0458213</div></div>
+    <img class="logo" src="https://lareclame.fr/wp-content/uploads/2024/11/groupama-nouvelle-identite-viquelle-logo-top.jpg" alt="Groupama">
+  </div>
+  <div class="flags">
+    <span class="idb" id="idb"><svg class="i s"><use href="#i-lock"/></svg><span>Identité à vérifier</span></span>
+    <span class="flag"><svg class="i s"><use href="#i-transfer"/></svg>Agence Vannes → CRC</span>
+    <span class="flag inf"><svg class="i s"><use href="#i-file"/></svg>SVI : attestation</span>
+  </div>
+</div>
+
+<!-- ONGLETS -->
+<div class="tabs" id="tabs">
+  <button class="on" data-v="v-flow"><svg class="i s"><use href="#i-route"/></svg>Traitement</button>
+  <button data-v="v-cli"><svg class="i s"><use href="#i-user"/></svg>Contrats</button>
+  <button data-v="v-hist"><svg class="i s"><use href="#i-hist"/></svg>Historique</button>
+  <button data-v="v-kb"><svg class="i s"><use href="#i-book"/></svg>Aide</button>
+  <span class="prog"><span id="progTxt">0/4</span><i><b id="progBar"></b></i></span>
+</div>
+
+<div class="body">
+
+<!-- ===== TRAITEMENT ===== -->
+<div class="view on" id="v-flow">
+
+  <!-- 1 -->
+  <section class="st open" data-s="0">
+    <header><span class="num">1</span><span class="tt">Identification</span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <div class="say"><svg class="i s"><use href="#i-say"/></svg><span>« Bonjour Monsieur Henry, conseiller Groupama Loire Bretagne. Votre conseillère est indisponible, je prends votre demande d'attestation. Pouvez-vous me confirmer votre date de naissance et votre code postal ? »</span></div>
+      <ul class="chk" id="idChk">
+        <li><span class="bx"><svg class="i"><use href="#i-check"/></svg></span>Date de naissance<span class="v">14/03/1981</span></li>
+        <li><span class="bx"><svg class="i"><use href="#i-check"/></svg></span>Code postal<span class="v">35000</span></li>
+        <li><span class="bx"><svg class="i"><use href="#i-check"/></svg></span>Enregistrement annoncé</li>
+      </ul>
+      <div class="row"><span></span><button class="btn" id="idOk" disabled>Valider</button></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="st" data-s="1">
+    <header><span class="num">2</span><span class="tt">Qualification</span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <div class="fld"><label>Motif</label><select id="motif"></select></div>
+      <div id="fields"></div>
+      <div class="say"><svg class="i s"><use href="#i-say"/></svg><span id="refo"></span></div>
+      <div class="row"><span></span><button class="btn" id="qOk">Valider</button></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="st" data-s="2">
+    <header><span class="num">3</span><span class="tt">Vérification</span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <ul class="cov" id="cov"></ul>
+      <div class="say"><svg class="i s"><use href="#i-say"/></svg><span id="covSay"></span></div>
+      <div class="row"><span></span><button class="btn" id="cOk">Continuer</button></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="st" data-s="3">
+    <header><span class="num">4</span><span class="tt">Actions</span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <div class="acts" id="acts"><div class="act mut" style="font-size:11.5px">Validez d'abord la qualification.</div></div>
+      <div class="msg">
+        <div class="hd"><b><svg class="i s"><use href="#i-send"/></svg>Message</b>
+          <span class="pills" id="chan"><button class="pill" data-c="sms">SMS</button><button class="pill on" data-c="mail">E-mail</button></span>
+          <span class="to" id="to">paul.henry@email.fr</span></div>
+        <textarea id="msgTxt" rows="3"></textarea>
+        <div class="ft"><span class="cnt" id="msgCnt"></span><button class="btn" id="msgSend" style="margin-left:auto"><svg class="i s"><use href="#i-send"/></svg>Envoyer</button></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== CONTRATS ===== -->
+<div class="view" id="v-cli">
+  <table class="tbl">
+    <tr><td><svg class="i"><use href="#i-home"/></svg></td><td><b>Habitation · MRH Confort</b><span class="mut">RC vie privée · accidents corporels enfants</span></td><td class="r">Actif</td></tr>
+    <tr><td><svg class="i"><use href="#i-list"/></svg></td><td><b>Dossier PEGA ATT-560318</b><span class="mut">Demande d'attestation scolaire</span></td><td class="r">Ouvert</td></tr>
+  </table>
+  <div class="kv" style="margin-top:10px">
+    <div><span>E-mail</span>paul.henry@email.fr</div>
+    <div><span>Mobile</span>06 23 45 67 89</div>
+    <div><span>Agence</span>Vannes</div>
+    <div><span>Enfants</span>Léa, Jules, Hugo</div>
+  </div>
+</div>
+
+<!-- ===== HISTORIQUE ===== -->
+<div class="view" id="v-hist">
+  <ul class="tl">
+    <li><span class="ic"><svg class="i s"><use href="#i-phone"/></svg></span><div><b>Appel SVI · attestation scolaire</b><span class="mut">Agence Vannes indisponible · débordement CRC</span></div><span class="w">Auj.</span></li>
+    <li><span class="ic"><svg class="i s"><use href="#i-mail"/></svg></span><div><b>E-mail · attestation Léa</b><span class="mut">En attente de traitement</span></div><span class="w">Hier</span></li>
+    <li><span class="ic"><svg class="i s"><use href="#i-cal"/></svg></span><div><b>Campagne de rappel</b><span class="mut">Rappel attestation programmé</span></div><span class="w">Jeudi</span></li>
+    <li><span class="ic"><svg class="i s"><use href="#i-file"/></svg></span><div><b>Attestation scolaire 2025-2026</b><span class="mut">Envoyée par e-mail</span></div><span class="w">Sept. 2025</span></li>
+  </ul>
+</div>
+
+<!-- ===== AIDE ===== -->
+<div class="view" id="v-kb">
+  <input type="text" id="kbq" placeholder="Rechercher…">
+  <div id="kbl"></div>
+</div>
+
+</div>
+</div>
+<div class="toast" id="toast"><svg class="i"><use href="#i-checkc"/></svg><span></span></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s);},$$=function(s){return [].slice.call(document.querySelectorAll(s));};
+function ico(n,c){return '<svg class="i'+(c?' '+c:'')+'"><use href="#i-'+n+'"/></svg>';}
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML;}
+var tT;function toast(t){var e=$("#toast");e.lastChild.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(function(){e.classList.remove("show");},2300);}
+var MAIL="paul.henry@email.fr",TEL="06 23 45 67 89";
+var CANCEL=[["mail","E-mail en attente","Même demande, reçu hier","Clôturer","E-mail clôturé"],
+  ["cal","Campagne de rappel","Prévu jeudi","Annuler","Rappel annulé"]];
+
+
+/* ---------- onglets ---------- */
+$$("#tabs button").forEach(function(b){b.addEventListener("click",function(){
+  $$("#tabs button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+  $$(".view").forEach(function(v){v.classList.toggle("on",v.id===b.dataset.v);});
+});});
+
+/* ---------- accordéon ---------- */
+var steps=$$(".st"),doneSteps={};
+function openStep(i){steps.forEach(function(s,k){s.classList.toggle("open",k===i);});}
+steps.forEach(function(s,i){s.querySelector("header").addEventListener("click",function(){
+  if(s.classList.contains("open"))s.classList.remove("open");else openStep(i);
+});});
+function finish(i,sum){
+  doneSteps[i]=1;steps[i].classList.add("done");steps[i].querySelector(".num").innerHTML=ico("check","s");
+  steps[i].querySelector(".sum").textContent=sum;
+  prog();
+  if(i<3)openStep(i+1);
+}
+
+/* ---------- 1. identification ---------- */
+$$("#idChk li").forEach(function(li){li.addEventListener("click",function(){
+  li.classList.toggle("on");
+  $("#idOk").disabled=!$$("#idChk li").every(function(x){return x.classList.contains("on");});
+});});
+$("#idOk").addEventListener("click",function(){
+  var b=$("#idb");b.classList.add("on");b.innerHTML=ico("shield","s")+"<span>Identité vérifiée</span>";
+  finish(0,"Vérifiée");toast("Identité vérifiée");
+});
+
+/* ---------- référentiel des motifs ---------- */
+function enf(v){return v.en==="Léa et Jules"?"Léa et Jules":v.en;}
+var M={
+att:{l:"Attestation scolaire",
+ f:[["en","Enfant",["Léa","Jules","Léa et Jules"],0],
+    ["ob","Objet",["Classe de neige","Sortie scolaire","Année scolaire"],0],
+    ["ga","Garanties",["RC + accidents corporels","RC seule"],0]],
+ r:function(v){return "« Vous avez besoin d'une attestation pour "+enf(v)+(v.ob==="Année scolaire"?" pour l'année scolaire":", pour une "+v.ob.toLowerCase())+". Je vous l'envoie par e-mail ? »";},
+ cov:function(v){var c=[["ok","Contrat habitation actif · RC vie privée incluse"]];
+  if(v.ga==="RC + accidents corporels")c.push(["ok","Accidents corporels enfants inclus"]);
+  c.push(["in","Valable toute l'année scolaire, jusqu'au 31/08/2027"]);
+  if(v.ob==="Classe de neige")c.push(["wa","À rendre à l'école avant le 19/12"]);
+  c.push(["wa","E-mail et rappel en attente sur la même demande"]);
+  return c;},
+ say:function(v){return "« Vous êtes bien couvert. Je vous envoie l'attestation de "+enf(v)+" par e-mail, elle vaut pour toute l'année scolaire. »";},
+ a:function(){return [["list","Dossier PEGA","Demande d'attestation","Mettre à jour","Dossier ATT-560318 mis à jour","dos"],
+   ["file","Attestation scolaire","PDF au nom de l'enfant","Générer","Attestation générée"],
+   ["mail","Envoi de l'attestation","paul.henry@email.fr","Envoyer","Attestation envoyée"]].concat(CANCEL,[
+   ["checkc","Code de clôture","Attestation envoyée","Clôturer","Dossier clôturé · Attestation envoyée"]]);},
+ m:"Groupama : vous trouverez ci-joint l'attestation d'assurance scolaire demandée, valable jusqu'au 31/08/2027 (réf. {dos})."},
+
+err:{l:"Attestation erronée",
+ f:[["er","Erreur",["Prénom de l'enfant","Date","Garanties"],0],
+    ["ur","Échéance",["Demain","Sous 8 jours"],0]],
+ r:function(v){return "« L'attestation reçue comporte une erreur sur "+(v.er==="Prénom de l'enfant"?"le prénom de votre fille":v.er==="Date"?"la date":"les garanties")+". Je la corrige tout de suite. »";},
+ cov:function(v){var c=[["wa",v.er==="Prénom de l'enfant"?"Attestation émise au nom de « Léo Henry »":"Attestation émise avec une erreur"]];
+  c.push(["ok","Correction immédiate · Léa Henry"]);
+  if(v.ur==="Demain")c.push(["wa","Priorité P1 · sortie demain matin"]);
+  return c;},
+ say:function(){return "« Toutes nos excuses. Je vous renvoie l'attestation corrigée par e-mail dans quelques minutes. »";},
+ a:function(){return [["list","Dossier PEGA","Correction d'attestation","Mettre à jour","Dossier ATT-560347 mis à jour","dos"],
+   ["edit","Attestation corrigée","Au nom de Léa Henry","Générer","Attestation corrigée générée"],
+   ["mail","Envoi de l'attestation","paul.henry@email.fr","Envoyer","Attestation corrigée envoyée"],
+   ["checkc","Code de clôture","Attestation corrigée","Clôturer","Dossier clôturé · Attestation corrigée"]];},
+ m:"Groupama : veuillez trouver ci-joint l'attestation scolaire corrigée au nom de Léa Henry. Toutes nos excuses pour cette erreur (réf. {dos})."},
+
+etu:{l:"Enfant étudiant",
+ f:[["lo","Logement",["Chez les parents","Logement à Rennes"],1]],
+ r:function(v){return "« Hugo, 19 ans, est étudiant à Rennes"+(v.lo==="Logement à Rennes"?" et a son propre logement":"")+". Vous voulez savoir s'il est couvert. »";},
+ cov:function(v){var c=[["ok","Moins de 26 ans, à charge : couvert en RC par votre contrat"]];
+  if(v.lo==="Logement à Rennes")c.push(["wa","Son logement n'est pas couvert : contrat étudiant à prévoir"]);
+  return c;},
+ say:function(v){return v.lo==="Logement à Rennes"?"« Hugo est couvert en responsabilité civile. Pour son logement, je peux vous envoyer un devis habitation étudiant. »":"« Hugo est couvert par votre contrat tant qu'il vit chez vous. »";},
+ a:function(v){var a=[["list","Dossier PEGA","Question couverture étudiant","Mettre à jour","Dossier ATT-560318 mis à jour","dos"]];
+  if(v.lo==="Logement à Rennes")a.push(["mail","Devis habitation étudiant","paul.henry@email.fr","Envoyer","Devis envoyé"]);
+  return a;},
+ m:"Groupama : Hugo est couvert en responsabilité civile par votre contrat habitation (réf. {dos})."}
+};
+
+/* ---------- 2. qualification ---------- */
+var mk="att",V={},dos="",done=[];
+(function(){var o=document.createElement("option");o.value="";o.textContent="Motif de l'appel";$("#motif").appendChild(o);})();
+Object.keys(M).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=M[k].l;$("#motif").appendChild(o);});
+$("#motif").value=mk;
+$("#motif").addEventListener("change",function(){mk=this.value;V={};dos="";done=[];initV();renderFields();reset();$("#acts").innerHTML="<div class=\"act mut\" style=\"font-size:11.5px\">Validez d'abord la qualification.</div>";$("#cov").innerHTML="";$("#covSay").textContent="";majMsg();});
+function initV(){if(!mk)return;M[mk].f.forEach(function(f){if(!(f[0] in V))V[f[0]]=f[2][f[3]];});}
+function renderFields(){
+  var box=$("#fields");box.innerHTML="";
+  var has=!!mk;$("#refo").parentNode.style.display=has?"":"none";$("#qOk").disabled=!has;
+  if(!has)return;
+  M[mk].f.forEach(function(f){
+    if(f[4]&&!f[4](V)){delete V[f[0]];return;}
+    if(!(f[0] in V))V[f[0]]=f[2][f[3]];
+    var d=document.createElement("div");d.className="fld";
+    d.innerHTML="<label>"+esc(f[1])+"</label><div class='pills'></div>";
+    f[2].forEach(function(o){var b=document.createElement("button");b.className="pill"+(V[f[0]]===o?" on":"");b.textContent=o;
+      b.addEventListener("click",function(){V[f[0]]=o;renderFields();});d.lastChild.appendChild(b);});
+    box.appendChild(d);
+  });
+  $("#refo").textContent=M[mk].r(V);
+}
+function reset(){
+  [1,2,3].forEach(function(i){delete doneSteps[i];steps[i].classList.remove("done");steps[i].querySelector(".num").textContent=i+1;steps[i].querySelector(".sum").textContent="";});
+  prog();
+}
+function prog(){var n=Object.keys(doneSteps).length;$("#progTxt").textContent=n+"/4";$("#progBar").style.width=(n*25)+"%";}
+initV();renderFields();
+
+$("#qOk").addEventListener("click",function(){
+  var m=M[mk];
+  var cov=$("#cov");cov.innerHTML="";var ic={ok:"checkc",wa:"warn",in:"info"};
+  m.cov(V).forEach(function(c){var li=document.createElement("li");li.className=c[0];li.innerHTML=ico(ic[c[0]],"s")+"<span></span>";li.lastChild.textContent=c[1];cov.appendChild(li);});
+  $("#covSay").textContent=m.say(V);
+  buildActs();
+  var w=m.cov(V).filter(function(c){return c[0]==="wa";}).length;
+  finish(1,m.l);
+  steps[2].querySelector(".sum").textContent=w?w+" alerte"+(w>1?"s":""):"Couvert";
+});
+$("#cOk").addEventListener("click",function(){finish(2,steps[2].querySelector(".sum").textContent);});
+
+/* ---------- 4. actions ---------- */
+var SLOTS=["Demain matin","Jeudi soir","Samedi matin"];
+function buildActs(){
+  var box=$("#acts");box.innerHTML="";
+  M[mk].a(V).forEach(function(a){
+    var d=document.createElement("div");d.className="act";
+    d.innerHTML='<div class="ic">'+ico(a[0])+'</div><div class="tx"><b></b><span></span></div>';
+    d.querySelector("b").textContent=a[1];
+    var sp=d.querySelector(".tx span");
+    if(a[3]==="slots"){
+      sp.textContent="Choisir un créneau";
+      var sl=document.createElement("div");sl.className="slots";
+      SLOTS.forEach(function(s){var b=document.createElement("button");b.className="pill";b.textContent=s;
+        b.addEventListener("click",function(){if(d.classList.contains("done"))return;
+          sl.remove();doAct(d,null,a[4]+" · "+s);});sl.appendChild(b);});
+      d.querySelector(".tx").appendChild(sl);
+    }else{
+      sp.textContent=a[2];
+      var btn=document.createElement("button");btn.className="go";btn.textContent=a[3];d.appendChild(btn);
+      btn.addEventListener("click",function(){if(d.classList.contains("done")||btn.disabled)return;doAct(d,btn,a[4],a[5]);});
+    }
+    box.appendChild(d);
+  });
+  majMsg();
+}
+function actSum(){if(!doneSteps[3]){doneSteps[3]=1;steps[3].classList.add("done");steps[3].querySelector(".num").innerHTML=ico("check","s");prog();}
+  steps[3].querySelector(".sum").textContent=done.length+" action"+(done.length>1?"s":"");}
+function doAct(d,btn,ok,isDos){
+  if(btn){btn.disabled=true;btn.innerHTML='<i class="spin"></i>';}
+  setTimeout(function(){
+    d.classList.add("done");d.querySelector(".ic").innerHTML=ico("check");
+    d.querySelector(".tx span").textContent=ok;
+    if(btn){btn.disabled=false;btn.innerHTML=ico("check","s")+"Fait";}
+    if(isDos){var m=ok.match(/(ATT-\d+)/);if(m)dos=m[1];majMsg();}
+    done.push(ok);toast(ok);actSum();
+  },800);
+}
+
+/* message */
+var chan="mail";
+$$("#chan .pill").forEach(function(b){b.addEventListener("click",function(){
+  $$("#chan .pill").forEach(function(x){x.classList.remove("on");});b.classList.add("on");chan=b.dataset.c;
+  $("#to").textContent=chan==="sms"?TEL:MAIL;majMsg();
+});});
+function majMsg(){
+  if(!mk){$("#msgTxt").value="";cnt();return;}
+  var t=M[mk].m.replace("{dos}",dos||"[n° de dossier]");
+  if(chan==="mail"){t=t.replace("Groupama : ","");t="Bonjour Monsieur Henry,\n\n"+t.charAt(0).toUpperCase()+t.slice(1)+"\n\nCordialement,\nGroupama";}
+  $("#msgTxt").value=t;cnt();$("#msgSend").disabled=false;$("#msgSend").innerHTML=ico("send","s")+"Envoyer";
+}
+function cnt(){var l=$("#msgTxt").value.length;$("#msgCnt").textContent=chan==="sms"?l+" car. · "+Math.ceil(l/160)+" SMS":"E-mail";}
+$("#msgTxt").addEventListener("input",cnt);
+$("#msgSend").addEventListener("click",function(){
+  var b=this;b.disabled=true;b.innerHTML='<i class="spin"></i>Envoi';
+  setTimeout(function(){b.innerHTML=ico("check","s")+(chan==="sms"?"Délivré":"Envoyé");
+    var t=chan==="sms"?"SMS envoyé":"E-mail envoyé";done.push(t);toast(t);actSum();},900);
+});
+
+/* ---------- aide ---------- */
+var KB=[
+["Attestation scolaire","RC vie privée + accidents corporels, incluses au contrat habitation. Valable toute l'année scolaire, jusqu'au 31 août."],
+["Enfant étudiant","Moins de 26 ans et à charge : couvert en RC. Un logement séparé doit être assuré à part."],
+["Codes de clôture","« Attestation envoyée » (nouvelle demande) · « Attestation corrigée » (erreur, P1)."],
+["Clôture","La clôture annule le rappel programmé et le courrier prévus. E-mails et rappels en attente se clôturent depuis l'étape Actions."],
+["Supervision","Le superviseur peut écouter et chuchoter : seul le conseiller l'entend."],
+["Sécurité","Jamais de mot de passe, code SMS ou n° de carte à l'oral."]
+];
+function kb(q){var l=$("#kbl");l.innerHTML="";q=(q||"").toLowerCase();
+  KB.filter(function(k){return !q||(k[0]+" "+k[1]).toLowerCase().indexOf(q)>-1;}).forEach(function(k){
+    var d=document.createElement("details");d.className="kb";d.innerHTML="<summary>"+ico("book","s")+"<span></span></summary><div></div>";
+    d.querySelector("summary span").textContent=k[0];d.querySelector("div").textContent=k[1];l.appendChild(d);});
+  if(!l.children.length)l.innerHTML='<div class="mut" style="padding:8px 2px">Aucun résultat.</div>';}
+$("#kbq").addEventListener("input",function(){kb(this.value);});kb();
+})();
+</script>
+</body>
+</html>
