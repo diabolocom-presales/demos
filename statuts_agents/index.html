@@ -3,55 +3,84 @@
 <title>Statuts agents</title>
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#fcfcfb;--fg:#1a1a19;--mut:#6b6a66;--line:#e4e3dd;--card:#fff;--av:#1baf7a;--wk:#7cc4f2;--bo:#f08a24;--br:#e34948;--no:#b4b2a9;--hh:#5f5e5a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--fg:#f0efec;--mut:#a3a29c;--line:#2c2c2a;--card:#1d1d1c;--no:#6b6a66;--hh:#b4b2a9}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;font-weight:600;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}
-.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
-button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}button:hover{border-color:var(--mut)}button:disabled{opacity:.6;cursor:wait}
-select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
-.leg{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:12px;margin-bottom:18px}.leg span{display:flex;gap:6px;align-items:center}.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
-.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
-.dh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}.dh b{font-size:15px}.dh small{color:var(--mut)}
-.ah{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.ah b{font-size:15px}.ah small{color:var(--mut)}.ah:hover b{text-decoration:underline}.ah:focus-visible{outline:2px solid var(--wk);outline-offset:4px;border-radius:4px}
-.chev{display:inline-block;width:12px;color:var(--mut)}
-.dayrow{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.dl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.dl b{font-weight:500;display:inline-block}.dl b::first-letter{text-transform:uppercase}.dl small{color:var(--mut)}
-.bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,transparent 0 3px,var(--hh) 3px 5px);opacity:.55}
-.agtot{border-top:2px solid var(--fg);margin-top:14px;padding-top:10px}.agtot>b{font-size:14px;font-weight:600}
-.tot .tc{min-width:0}.tot .th{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--fg);padding-bottom:3px;border-bottom:1px solid var(--line);margin-bottom:3px}.tot .th b{margin-left:auto}
-.tot .ti{display:flex;gap:8px;justify-content:space-between;padding:1px 0 1px 16px}.tot .ti span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tot .ti b{font-weight:500;color:var(--fg)}
-.bar{position:relative;height:22px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}
+:root{--fg:#2b2b2b;--mut:#8a8a8a;--line:#e3e3e3;--alt:#f6f7f7;--tot:#ececec;--head:#0e6e7b;--accent:#1a73e8;
+--av:#1baf7a;--wk:#7cc4f2;--bo:#f08a24;--br:#e34948;--no:#bdbdbd;--hh:#5f5e5a;--track:#f0f0f0}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--fg);font:13px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{padding:12px 16px 20px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:3px}
+.f>span{font-size:11px;font-weight:700;color:var(--mut)}
+.f .row{display:flex;gap:6px;align-items:center}
+select,input{font:inherit;font-size:13px;color:var(--fg);background:#fff;border:1px solid #cfcfcf;border-radius:4px;padding:5px 8px;height:30px}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;min-width:160px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231a73e8' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
+select:focus,input:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #cfcfcf;border-radius:4px;background:#fff;color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--head);color:var(--head)}button:disabled{opacity:.6;cursor:wait}
+.tw{overflow-x:auto;border-radius:4px;box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.06)}
+table.grid{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.grid>thead>tr>th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;padding:10px 8px;text-align:center;vertical-align:middle;border-right:1px solid rgba(255,255,255,.18)}
+.grid>thead>tr>th:first-child{text-align:center}
+.grid>thead>tr>th .ax{display:flex;justify-content:space-between;font-weight:400;font-size:10px;opacity:.85;margin-top:4px}
+.grid>*>tr>td{padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle;height:40px}
+.grid>*>tr>td:last-child,.grid>thead>tr>th:last-child{border-right:0}
+.grid>tbody>tr.r:nth-child(even of .r)>td{background:var(--alt)}
+.grid>*>tr>td.n{text-align:right}
+.grid>*>tr>td.ag{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;max-width:100%}
+.tg:hover{color:var(--head);text-decoration:underline}.tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tg .chev{color:var(--mut);font-size:10px;width:10px}
+.grid>tbody>tr.at>td,.grid>tfoot>tr>td{background:var(--tot)!important;font-weight:700}
+.grid>tfoot>tr>td{border-top:2px solid #d0d0d0}
+.grid>tbody>tr>td.dj{white-space:nowrap}.grid>tbody>tr>td.dj .tg::first-letter{text-transform:uppercase}
+.grid>tbody>tr.det>td{background:#fff!important;padding:6px 12px 12px;height:auto}
+.bar{position:relative;height:18px;background:var(--track);border-radius:3px;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;min-width:1px}
-.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-th{text-align:left;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding:6px 8px}
-td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}tr.ses td{color:var(--mut);font-size:12px;background:transparent}
-.act{color:var(--mut);font-size:12px}.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 20px;font-size:12px;color:var(--mut);margin-top:10px;font-variant-numeric:tabular-nums}
-details summary{cursor:pointer;color:var(--mut);font-size:12px;margin-top:6px}
-.wrap{overflow-x:auto}
-.bar i:hover{filter:brightness(1.15);outline:2px solid var(--fg);z-index:2}
-#tip{position:absolute;display:none;pointer-events:none;z-index:10;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar i:hover{filter:brightness(1.1);outline:2px solid var(--fg);z-index:2}
+.bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,transparent 0 3px,var(--hh) 3px 5px);opacity:.45}
+.stack{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--track)}.stack b{display:block;height:100%}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+table.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{text-align:left;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line);padding:5px 8px}
+.dt td{border-bottom:1px solid var(--line);padding:4px 8px;vertical-align:top}.dt tr.ses td{color:var(--mut)}
+.act{color:var(--mut);font-size:12px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;color:var(--mut);font-size:11.5px;align-items:center}.leg span{display:flex;gap:5px;align-items:center}
+.ck{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px;height:30px}.ck input{height:auto}
+#msg{color:var(--mut);font-size:12px;align-self:center}
+.empty{color:var(--mut);padding:18px 8px;text-align:center}
+#tip{position:absolute;display:none;pointer-events:none;z-index:10;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.14);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tip b{font-size:13px}#tip span{color:var(--mut)}
-tbody tr:hover td{background:var(--line)}
 </style></head><body><main>
-<h1>Chronologie des statuts agents</h1>
-<p class="sub" id="sub">Source : logs agents Diabolocom · heures de Paris</p>
-<div class="ctl" id="cfg">
-<label>Clé d'accès <input id="wkey" type="password" style="width:180px"></label>
+
+<div class="filters">
+ <label class="f"><span>Agent</span><select id="ag"><option value="">Tous les agents</option></select></label>
+ <div class="f"><span>Période</span><div class="row"><input type="date" id="from" aria-label="Du"><span class="act">au</span><input type="date" id="to" aria-label="Au"></div></div>
 </div>
-<div class="ctl">
-<label>Du <input type="date" id="from"></label><label>au <input type="date" id="to"></label>
-<button id="load">Charger</button><button id="refresh" title="Régénère le fichier du jour côté Diabolocom puis recharge">Rafraîchir (données du jour)</button>
-<span id="msg" class="act"></span>
+
+<div class="tw"><table class="grid">
+ <colgroup><col style="width:14%"><col style="width:8%"><col style="width:50%"><col style="width:5.6%"><col style="width:5.6%"><col style="width:5.6%"><col style="width:5.6%"><col style="width:5.6%"></colgroup>
+ <thead><tr><th>Agent</th><th>Jour</th><th>Frise chronologique<div class="ax" id="ax"></div></th><th>% en traitement</th><th>% disponible</th><th>% back-office</th><th>% pause</th><th>% déconnecté</th></tr></thead>
+ <tbody id="out"><tr><td colspan="8" class="empty">Renseignez la clé d’accès en bas de page, puis cliquez sur Charger.</td></tr></tbody>
+ <tfoot id="foot"></tfoot>
+</table></div>
+
+<div class="foot">
+ <label class="f"><span>Clé d'accès</span><input id="wkey" type="password" style="width:180px"></label>
+ <button id="load">Charger</button>
+ <button id="refresh" title="Régénère le fichier du jour côté Diabolocom puis recharge">Rafraîchir (données du jour)</button>
+ <label class="ck"><input type="checkbox" id="ses" checked> Connexions/déconnexions dans le détail</label>
+ <span id="msg"></span>
+ <div class="leg" style="flex-basis:100%">
+  <span><i class="sw" style="background:var(--wk)"></i>En traitement</span>
+  <span><i class="sw" style="background:var(--av)"></i>Disponible (en attente)</span>
+  <span><i class="sw" style="background:var(--bo)"></i>Back-office</span>
+  <span><i class="sw" style="background:var(--br)"></i>Pause</span>
+  <span><i class="sw" style="background:var(--no)"></i>Déconnecté</span>
+  <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--track) 0 2px,var(--hh) 2px 4px)"></i>Hors horaire (avant 8h, après 18h)</span>
+  <span>% = part du temps entre 8h et 18h · cliquer sur un agent pour le détail par jour, sur un jour pour le détail horodaté</span>
+ </div>
 </div>
-<div class="ctl">
-<label>Agent <select id="ag"></select></label>
-<label>Jour <select id="dy"></select></label>
-<label><input type="checkbox" id="ses" checked> Afficher connexions/déconnexions</label>
-</div>
-<div class="leg"><span><i class="sw" style="background:var(--no)"></i>Déconnecté</span><span><i class="sw" style="background:var(--wk)"></i>En traitement</span><span><i class="sw" style="background:var(--av)"></i>Disponible (en attente)</span><span><i class="sw" style="background:var(--bo)"></i>Back-office</span><span><i class="sw" style="background:var(--br)"></i>Pause</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--line) 0 2px,var(--hh) 2px 4px)"></i>Hors horaire (avant 8h, après 18h)</span><span>% = part du temps entre 8h et 18h</span></div>
-<div id="out"></div>
 <div id="tip" role="tooltip"></div>
 </main>
 <script>
@@ -89,102 +118,122 @@ function build(rows){
  }
  return[...map.values()].map(b=>({u:b.u,day:b.day,segs:b.segs.map(s=>{const o={n:s.n,s:hms(s.s),e:hms(s.e),dur:(Math.min(s.e,86399999)-s.s)/1000};if(s.p)o.p=s.p;if(s.st.length)o.st=s.st.join(', ');if(Object.keys(s.a).length)o.a=s.a;return o})}));
 }
+let loading=false;
 async function loadRange(){
- const base=API,key=$('wkey').value;
+ const key=$('wkey').value;
  if(!key){$('msg').textContent='Renseignez la clé d\'accès.';return}
+ if(loading)return;
  store.set('dbl_wkey',key);
  const from=new Date($('from').value+'T12:00'),to=new Date($('to').value+'T12:00');
  if(isNaN(from)||isNaN(to)||from>to){$('msg').textContent='Période invalide.';return}
  const days=[];for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))days.push(iso(d));
  if(days.length>31){$('msg').textContent='31 jours maximum.';return}
- $('load').disabled=$('refresh').disabled=true;$('msg').textContent=`Chargement de ${days.length} jour(s)…`;
+ loading=true;$('load').disabled=$('refresh').disabled=true;$('msg').textContent=`Chargement de ${days.length} jour(s)…`;
  const rows=[],missing=[];
  try{
   for(const d of days){
-   const r=await fetch(`${base}/agent-logs/${d}`,{headers:{'X-Access-Key':key}});
+   const r=await fetch(`${API}/agent-logs/${d}`,{headers:{'X-Access-Key':key}});
    if(r.status===401)throw new Error('Clé d\'accès refusée.');
    if(r.status===404){missing.push(d);continue}
    if(!r.ok)throw new Error(`Erreur ${r.status} pour le ${d}.`);
    rows.push(...parseCsv(await r.text()));
   }
   DATA=build(rows);fillSel();render();
-  $('msg').textContent=`${DATA.length} journée(s) agent chargée(s) · mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`+(missing.length?` · pas de fichier : ${missing.join(', ')}`:'');
+  $('msg').textContent=`${DATA.length} journée(s) agent · mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`+(missing.length?` · pas de fichier : ${missing.join(', ')}`:'');
  }catch(e){$('msg').textContent=e.message||'Service de données injoignable.'}
- finally{$('load').disabled=$('refresh').disabled=false}
+ finally{loading=false;$('load').disabled=$('refresh').disabled=false}
 }
 async function refreshToday(){
- const base=API,key=$('wkey').value,today=iso(new Date());
+ const key=$('wkey').value,today=iso(new Date());
  if(!key){$('msg').textContent='Renseignez la clé d\'accès.';return}
- $('load').disabled=$('refresh').disabled=true;$('msg').textContent='Régénération du fichier du jour côté Diabolocom…';
- try{const r=await fetch(`${base}/agent-logs/${today}/regenerate`,{method:'POST',headers:{'X-Access-Key':key}});
+ $('load').disabled=$('refresh').disabled=true;$('msg').textContent='Régénération du fichier du jour…';
+ try{const r=await fetch(`${API}/agent-logs/${today}/regenerate`,{method:'POST',headers:{'X-Access-Key':key}});
   if(!r.ok&&r.status!==202)throw new Error(`Régénération impossible (${r.status}).`)}
  catch(e){$('msg').textContent=e.message;$('load').disabled=$('refresh').disabled=false;return}
  if($('to').value<today)$('to').value=today;
  await loadRange();
 }
-setTimeout(()=>{
- const t=new Date(),f=new Date();f.setDate(t.getDate()-7);
- $('from').value=iso(f);$('to').value=iso(t);
- $('wkey').value=store.get('dbl_wkey');
- $('load').addEventListener('click',loadRange);$('refresh').addEventListener('click',refreshToday);
- if($('wkey').value)loadRange();
-},0);
 
 const ACT={conversation:"conversation",wrapup:"post-appel",writing:"rédaction email",call_offered_to_agent:"appel présenté",dialing_to_contact:"numérotation",intercall:"inter-appel",email_assigned:"email attribué",hold:"attente",interrupt:"interruption",preview:"preview",missed_call_timeout:"appel manqué (délai)",missed_call_hang_up:"appel manqué (raccroché)",warm_transfer_wait:"transfert",in_conference:"conférence"};
+const CATS=['treat','idle','bo','pause','off'];
 const col=p=>({idle:'var(--av)',treat:'var(--wk)',bo:'var(--bo)',pause:'var(--br)'}[p]||'var(--no)');
 const sec=t=>{const[a,b,c]=t.split(':').map(Number);return a*3600+b*60+c};
 const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+'h':'')+String(m).padStart(h?2:1,'0')+'m'+String(x).padStart(2,'0')+'s'};
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const ag=document.getElementById('ag'),dy=document.getElementById('dy'),ses=document.getElementById('ses'),out=document.getElementById('out');
-function fillSel(){const agents=[...new Set(DATA.map(d=>d.u))].sort(),days=[...new Set(DATA.map(d=>d.day))].sort();const a0=ag.value,d0=dy.value;
-ag.innerHTML='<option value="">Tous les agents ('+agents.length+')</option>'+agents.map(a=>`<option>${esc(a)}</option>`).join('');
-dy.innerHTML='<option value="">Tous les jours</option>'+days.map(d=>`<option>${d}</option>`).join('');ag.value=agents.includes(a0)?a0:'';dy.value=days.includes(d0)?d0:'';}
-const W0=8*3600,W1=18*3600,OPEN=new Set();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ag=$('ag'),ses=$('ses'),out=$('out'),foot=$('foot');
+$('ax').innerHTML=Array.from({length:13},(_,i)=>`<span>${i===12?'23:59':i*2+'h'}</span>`).join('');
+function fillSel(){const agents=[...new Set(DATA.map(d=>d.u))].sort((a,b)=>a.localeCompare(b)),a0=ag.value;
+ ag.innerHTML='<option value="">Tous les agents ('+agents.length+')</option>'+agents.map(a=>`<option>${esc(a)}</option>`).join('');ag.value=agents.includes(a0)?a0:''}
+const W0=8*3600,W1=18*3600,OPEN=new Set(),OPEN_D=new Set();
 const ov=(a,b)=>Math.max(0,Math.min(b,W1)-Math.max(a,W0));
 const pct=(v,t)=>t?(Math.round(v/t*1000)/10).toString().replace('.',',')+' %':'–';
+const catKey=p=>CATS.includes(p)?p:'off';
+
+// Agrégat : temps par statut (journée entière et plage 8h-18h) + catégorie de chaque statut
 function dayData(b){
  const st=b.segs.filter(s=>!s.n.startsWith('__'));
  const gaps=[];let off=null;b.segs.forEach(s=>{if(s.n==='__logout')off=s.s;else if(s.n==='__login'&&off){gaps.push({n:'Déconnecté',s:off,e:s.s,dur:sec(s.s)-sec(off)});off=null}});
- const tot={},win={},cm={};[...st,...gaps].forEach(s=>{cm[s.n]=s.p;tot[s.n]=(tot[s.n]||0)+s.dur;win[s.n]=(win[s.n]||0)+ov(sec(s.s),sec(s.s)+s.dur)});
+ const tot={},win={},cm={};[...st,...gaps].forEach(s=>{cm[s.n]=catKey(s.p);tot[s.n]=(tot[s.n]||0)+s.dur;win[s.n]=(win[s.n]||0)+ov(sec(s.s),sec(s.s)+s.dur)});
  return{st,gaps,tot,win,cm};
 }
-function totals(tot,win,cm={}){const W=Object.values(win).reduce((a,b)=>a+b,0);
- const COLS=[['off','Déconnecté'],['treat','En traitement'],['idle','Disponible'],['bo','Back-office'],['pause','Pause']];
- const grp=c=>Object.keys(tot).filter(k=>((cm[k]==='treat'||cm[k]==='idle'||cm[k]==='bo'||cm[k]==='pause')?cm[k]:'off')===c&&W&&(win[k]||0)/W>=0.0005).sort((a,b)=>(win[b]||0)-(win[a]||0));
- return `<div class="tot">${COLS.map(([c,lab])=>{const ks=grp(c),sum=ks.reduce((a,k)=>a+(win[k]||0),0);
-  return `<div class="tc"><div class="th"><i class="sw" style="background:${col(c)}"></i>${lab}<b>${ks.length?pct(sum,W):'–'}</b></div>`+(c==='off'||c==='treat'?'':ks.map(k=>`<div class="ti" title="${esc(k)} : ${fmt(tot[k])} sur la journée, ${fmt(win[k]||0)} entre 8h et 18h"><span>${esc(k)}</span><b>${pct(win[k]||0,W)}</b></div>`).join(''))+'</div>'}).join('')}</div>`}
-const TICKS=Array.from({length:13},(_,i)=>`<span>${i===12?'23:59':i*2+'h'}</span>`).join('');
-function dayBlock(b){
- const{st,gaps,tot,win,cm}=dayData(b),D=86400;
- const bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,st:s.st||null,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${sec(s.s)/D*100}%;width:${s.dur/D*100}%;background:${col(s.p)}"></i>`;
+function merge(list){const tot={},win={},cm={};list.forEach(d=>{Object.assign(cm,d.cm);for(const k in d.tot){tot[k]=(tot[k]||0)+d.tot[k];win[k]=(win[k]||0)+d.win[k]}});return{tot,win,cm}}
+function pctCells({tot,win,cm}){
+ const W=Object.values(win).reduce((a,b)=>a+b,0);
+ return CATS.map(c=>{const ks=Object.keys(win).filter(k=>cm[k]===c&&win[k]>0).sort((a,b)=>win[b]-win[a]),sum=ks.reduce((a,k)=>a+win[k],0);
+  const title=ks.length?ks.map(k=>`${k} : ${pct(win[k],W)} (${fmt(win[k])} entre 8h et 18h, ${fmt(tot[k])} sur la journée)`).join('\n'):'';
+  return `<td class="n" title="${esc(title)}">${W&&sum?pct(sum,W):'–'}</td>`}).join('');
+}
+function stack({win,cm}){const W=Object.values(win).reduce((a,b)=>a+b,0);if(!W)return'<div class="stack"></div>';
+ return `<div class="stack" title="Répartition entre 8h et 18h">${CATS.map(c=>{const v=Object.keys(win).filter(k=>cm[k]===c).reduce((a,k)=>a+win[k],0);return v?`<b style="width:${v/W*100}%;background:${col(c)}"></b>`:''}).join('')}</div>`}
+function timeline(b,d){
+ const D=86400,bar=s=>`<i data-tip="${encodeURIComponent(JSON.stringify({n:s.n,st:s.st||null,d:b.day,s:s.s,e:s.e,dur:s.dur,a:s.a||null,u:b.u}))}" style="left:${sec(s.s)/D*100}%;width:${s.dur/D*100}%;background:${col(s.p)}"></i>`;
+ return `<div class="bar"><u style="left:0;width:${W0/D*100}%"></u><u style="left:${W1/D*100}%;right:0"></u>${d.gaps.map(bar).join('')+d.st.map(bar).join('')}</div>`;
+}
+function detail(b,d){
  const rows=b.segs.filter(s=>ses.checked||!s.n.startsWith('__')).map(s=>s.n.startsWith('__')
   ?`<tr class="ses"><td colspan="5">${s.n==='__login'?'▶ Connexion':'■ Déconnexion'} à ${s.s}</td></tr>`
-    +(s.n==='__logout'&&gaps.find(g=>g.s===s.s)?(g=>`<tr title="${b.day} ${g.s} → ${g.e}"><td><i class="sw" style="background:var(--no)"></i> Déconnecté</td><td>${g.s.slice(0,8)}</td><td>${g.e.slice(0,8)}</td><td>${fmt(g.dur)}</td><td></td></tr>`)(gaps.find(g=>g.s===s.s)):'')
-  :`<tr title="${b.day} ${s.s} → ${s.e}"><td><i class="sw" style="background:${col(s.p)}"></i> ${esc(s.n)}</td><td>${s.s.slice(0,8)}</td><td>${s.e.slice(0,8)}</td><td>${fmt(s.dur)}</td><td class="act">${s.a?Object.entries(s.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · '):''}</td></tr>`).join('');
- return `<div class="dayrow"><div class="dl"><b>${new Date(b.day+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b><small>${st.length} périodes · ${b.segs.filter(s=>s.n==='__login').length} connexion(s)</small></div>
- <div class="bar"><u style="left:0;width:${W0/D*100}%"></u><u style="left:${W1/D*100}%;right:0"></u>${gaps.map(bar).join('')+st.map(bar).join('')}</div><div class="axis">${TICKS}</div>
- ${totals(tot,win,cm)}
- <details><summary>Détail horodaté (${st.length} lignes)</summary><div class="wrap"><table><thead><tr><th>Statut</th><th>Début</th><th>Fin</th><th>Durée</th><th>Activités pendant le statut</th></tr></thead><tbody>${rows}</tbody></table></div></details></div>`;
+    +(s.n==='__logout'&&d.gaps.find(g=>g.s===s.s)?(g=>`<tr title="${b.day} ${g.s} → ${g.e}"><td><i class="sw" style="background:var(--no)"></i> Déconnecté</td><td>${g.s.slice(0,8)}</td><td>${g.e.slice(0,8)}</td><td>${fmt(g.dur)}</td><td></td></tr>`)(d.gaps.find(g=>g.s===s.s)):'')
+  :`<tr title="${b.day} ${s.s} → ${s.e}"><td><i class="sw" style="background:${col(s.p)}"></i> ${esc(s.n)}${s.st?` <span class="act">(${esc(s.st)})</span>`:''}</td><td>${s.s.slice(0,8)}</td><td>${s.e.slice(0,8)}</td><td>${fmt(s.dur)}</td><td class="act">${s.a?Object.entries(s.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · '):''}</td></tr>`).join('');
+ return `<table class="dt"><thead><tr><th>Statut</th><th>Début</th><th>Fin</th><th>Durée</th><th>Activités pendant le statut</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
+const dayLabel=day=>new Date(day+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit'});
+const nbj=n=>`${n} jour${n>1?'s':''}`;
+
 function render(){
- const L=DATA.filter(d=>(!ag.value||d.u===ag.value)&&(!dy.value||d.day===dy.value));
- if(!L.length){out.innerHTML='<p class="sub">'+(DATA.length?'Aucune activité pour cette sélection.':"Renseignez la clé d’accès, puis cliquez sur Charger.")+'</p>';return}
+ const L=DATA.filter(d=>!ag.value||d.u===ag.value);
+ if(!L.length){out.innerHTML=`<tr><td colspan="8" class="empty">${DATA.length?'Aucune activité pour cette sélection.':'Renseignez la clé d’accès en bas de page, puis cliquez sur Charger.'}</td></tr>`;foot.innerHTML='';return}
  const by=new Map();L.forEach(b=>{if(!by.has(b.u))by.set(b.u,[]);by.get(b.u).push(b)});
- const users=[...by.keys()].sort((a,b)=>a.localeCompare(b)),auto=users.length===1;
+ const users=[...by.keys()].sort((a,b)=>a.localeCompare(b)),auto=users.length===1,all=[];
  out.innerHTML=users.map(u=>{
-  const days=by.get(u).sort((a,b)=>a.day<b.day?-1:1),tot={},win={},cm={};
-  days.forEach(b=>{const d=dayData(b);Object.assign(cm,d.cm);for(const k in d.tot){tot[k]=(tot[k]||0)+d.tot[k];win[k]=(win[k]||0)+d.win[k]}});
-  const open=auto||OPEN.has(u);
-  return `<section class="day${open?' open':''}"><button class="ah" data-agent="${esc(u)}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><b>${esc(u)}</b><small>${days.length} jour(s) · cliquer pour ${open?'replier':'afficher les barres par jour'}</small></button>
-  ${open?days.map(dayBlock).join('')+`<div class="agtot"><b>Total ${esc(u)} sur la période (${days.length} jour${days.length>1?'s':''})</b>${totals(tot,win,cm)}</div>`:totals(tot,win,cm)}</section>`}).join('');
+  const days=by.get(u).sort((a,b)=>a.day<b.day?-1:1),dd=days.map(dayData),agg=merge(dd),open=auto||OPEN.has(u);all.push(...dd);
+  const tg=`<button class="tg" data-agent="${esc(u)}" aria-expanded="${open}" title="${open?'Replier':'Afficher le détail par jour'}"><span class="chev">${open?'▼':'▶'}</span>${esc(u)}</button>`;
+  if(!open)return `<tr class="r"><td class="ag">${tg}</td><td>${nbj(days.length)}</td><td>${stack(agg)}</td>${pctCells(agg)}</tr>`;
+  return days.map((b,i)=>{const k=u+'|'+b.day,o=OPEN_D.has(k);
+   return `<tr class="r"><td class="ag">${i===0?tg:''}</td><td class="dj"><button class="tg" data-day="${esc(k)}" aria-expanded="${o}" title="Détail horodaté"><span class="chev">${o?'▼':'▶'}</span>${dayLabel(b.day)}</button></td><td>${timeline(b,dd[i])}</td>${pctCells(dd[i])}</tr>`
+    +(o?`<tr class="det"><td colspan="8">${detail(b,dd[i])}</td></tr>`:'')}).join('')
+   +`<tr class="at"><td class="ag">Total ${esc(u)}</td><td>${nbj(days.length)}</td><td>${stack(agg)}</td>${pctCells(agg)}</tr>`;
+ }).join('');
+ const g=merge(all);
+ foot.innerHTML=`<tr><td>TOTAL</td><td>${users.length} agent${users.length>1?'s':''}</td><td>${stack(g)}</td>${pctCells(g)}</tr>`;
 }
-out.addEventListener('click',ev=>{const h=ev.target.closest('.ah');if(!h)return;const u=h.dataset.agent;OPEN.has(u)?OPEN.delete(u):OPEN.add(u);render()});
-[ag,dy,ses].forEach(e=>e.addEventListener('change',render));fillSel();render();
-const tip=document.getElementById('tip');
+out.addEventListener('click',ev=>{const t=ev.target.closest('.tg');if(!t)return;
+ if(t.dataset.agent){const u=t.dataset.agent;OPEN.has(u)?OPEN.delete(u):OPEN.add(u)}else{const k=t.dataset.day;OPEN_D.has(k)?OPEN_D.delete(k):OPEN_D.add(k)}render()});
+ag.addEventListener('change',render);ses.addEventListener('change',render);
+
+const tip=$('tip');
 const exact=s=>{s=Number(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);return(h?h+' h ':'')+(h||m?m+' min ':'')+x.replace('.',',')+' s'};
 out.addEventListener('mousemove',ev=>{const el=ev.target.closest('.bar i');if(!el){tip.style.display='none';return}
  const t=JSON.parse(decodeURIComponent(el.dataset.tip)),dd=t.d.split('-').reverse().join('/');
  tip.innerHTML=`<b>${esc(t.n)}</b>${t.st?' <span>(statut : '+esc(t.st)+')</span>':''}<br><span>${esc(t.u)}</span><br>Début : ${dd} ${t.s}<br>Fin : ${dd} ${t.e}<br>Durée : ${exact(t.dur)}`+(t.a?'<br><span>'+Object.entries(t.a).map(([k,v])=>(ACT[k]||k)+' '+fmt(v)).join(' · ')+'</span>':'');
  tip.style.display='block';const w=tip.offsetWidth;let x=ev.pageX+14;if(x+w>document.documentElement.clientWidth-8)x=ev.pageX-w-14;tip.style.left=x+'px';tip.style.top=(ev.pageY+14)+'px'});
 out.addEventListener('mouseleave',()=>tip.style.display='none');
+
+setTimeout(()=>{
+ const t=new Date(),f=new Date();f.setDate(t.getDate()-7);
+ $('from').value=iso(f);$('to').value=iso(t);
+ $('wkey').value=store.get('dbl_wkey');
+ $('load').addEventListener('click',loadRange);$('refresh').addEventListener('click',refreshToday);
+ ['from','to'].forEach(id=>$(id).addEventListener('change',()=>{if($('wkey').value)loadRange()}));
+ if($('wkey').value)loadRange();
+},0);
 </script></body></html>
