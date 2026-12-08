@@ -3,267 +3,404 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Script conseiller - MyUnisoft</title>
+<title>Script - MyUnisoft</title>
+<!-- Script Digital généré par le Demo Generator Diabolocom. Fichier autonome :
+     toute la logique métier vit dans la spécification JSON en bas de page,
+     le code ci-dessous ne fait que l'interpréter. Paramètres d'URL acceptés
+     pour l'intégration CTI : name, phone, email, id. -->
 <style>
-/* ===== THEME : seul bloc à modifier pour changer de charte ===== */
-:root{
-  --ink:#000000;      /* texte + blocs noirs */
-  --on-ink:#ffffff;   /* écriture sur blocs noirs */
-  --accent:#0bd1d1;   /* couleur d'accent */
-  --bg:#f7fafa;       /* fond de page */
-  --line:#d5e3e3;     /* filets discrets */
-  --r:5px;            /* rayon max des bords */
-  --gap:5px;          /* espacement standard */
+:root{--g:#000000;--gt:#FFFFFF;--gi:#000000;--gd:#000000;--gl:#E6E6E6;--gb:#A6A6A6;--ok:#0F7B52;--okbg:#ECF7F1;--bg:#F3F5F4;--txt:#1E2B25;--mut:#68766F;--line:#E1E7E4;--wa:#9A5A10;--wabg:#FDF4E8;--inf:#2D5E86}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;color:var(--txt);padding:12px}
+.wrap{max-width:660px}
+button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.s{width:13px;height:13px}
+.mut{color:var(--mut)}
+.cli{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:10px 12px;margin-bottom:8px}
+.cli .h{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--g);color:var(--gt);font-weight:bold;display:flex;align-items:center;justify-content:center;flex:none}
+.cli .nm{font-size:14px;font-weight:bold}
+.cli .sb{font-size:11.5px;color:var(--mut)}
+.logo{margin-left:auto;height:34px;width:auto;max-width:120px;object-fit:contain;flex:none}
+.idb{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:bold;border-radius:4px;padding:3px 7px;background:var(--wabg);color:var(--wa);white-space:nowrap}
+.idb.on{background:var(--okbg);color:var(--ok)}
+.flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:4px;padding:3px 7px;background:var(--gl);color:var(--gd)}
+.tabs{display:flex;gap:2px;background:#fff;border-radius:10px 10px 0 0;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:0 6px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:9px 8px 8px;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--gi);font-weight:bold;border-bottom-color:var(--gi)}
+.tabs .prog{margin-left:auto;align-self:center;font-size:11px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tabs .prog i{display:block;width:60px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.tabs .prog i b{display:block;height:100%;width:0;background:var(--ok);transition:.3s}
+.body{background:#fff;border-radius:0 0 10px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:10px}
+.view{display:none}.view.on{display:block}
+.st{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;overflow:hidden;transition:border-color .2s}
+.st:last-child{margin-bottom:0}
+.st.open{border-color:var(--gb)}
+.st>header{display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer;user-select:none}
+.st>header:hover{background:#FAFBFA}
+.st .num{width:20px;height:20px;border-radius:50%;border:1.5px solid #B8C5BF;color:var(--mut);font-size:10.5px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex:none}
+.st.open .num{border-color:var(--gi);color:var(--gi)}
+.st.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.st .tt{font-weight:bold;font-size:12.5px}
+.st .sum{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.st.done .sum{color:var(--ok)}
+.st .chev{margin-left:auto;color:var(--mut);transition:.2s}
+.st.open .chev{transform:rotate(180deg)}
+.st>.bd{display:none;padding:2px 10px 10px}
+.st.open>.bd{display:block;animation:f .18s}
+@keyframes f{from{opacity:0}}
+.say{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--gd);background:var(--gl);border-radius:6px;padding:6px 8px;margin:6px 0}
+.say svg{margin-top:2px;color:var(--gi)}
+.say span{font-style:italic}
+.fld{display:grid;grid-template-columns:118px 1fr;gap:6px;align-items:start;padding:4px 0}
+.fld>label{font-size:11.5px;color:var(--mut);padding-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 8px;font-size:11.5px;transition:.12s}
+.pill:hover{border-color:var(--g)}
+.pill.on{background:var(--g);border-color:var(--g);color:var(--gt)}
+select,textarea,input[type=text]{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:12px;background:#fff;color:var(--txt)}
+textarea{resize:vertical;min-height:58px;background:#FAFBFA}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;align-items:center;gap:8px;padding:5px 2px;cursor:pointer;user-select:none;font-size:12px}
+.chk .bx{width:15px;height:15px;border:1.5px solid #B8C5BF;border-radius:3px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.chk .bx svg{width:10px;height:10px;stroke-width:3;opacity:0}
+.chk li.on .bx{background:var(--ok);border-color:var(--ok)}
+.chk li.on .bx svg{opacity:1}
+.chk .v{margin-left:auto;color:var(--mut);font-size:11.5px}
+.cov{list-style:none;margin:0;padding:0}
+.cov li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.cov li:last-child{border:0}
+.cov li svg{margin-top:1px}
+.cov .ok svg{color:var(--ok)}
+.cov .warn svg{color:var(--wa)}.cov .warn{color:var(--wa)}
+.cov .info svg{color:var(--inf)}
+.acts{border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.act{display:flex;align-items:center;gap:9px;padding:7px 8px;border-bottom:1px solid var(--line)}
+.act:last-child{border:0}
+.act .ic{width:26px;height:26px;border-radius:6px;background:var(--gl);color:var(--gi);display:flex;align-items:center;justify-content:center;flex:none}
+.act .tx{flex:1;min-width:0}
+.act .tx b{display:block;font-size:12px}
+.act .tx span{display:block;font-size:11px;color:var(--mut)}
+.act .go{flex:none;border:1px solid var(--gi);background:#fff;color:var(--gi);border-radius:5px;padding:4px 9px;font-size:11.5px;font-weight:bold;min-width:74px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.act .go:hover{background:var(--gl)}
+.act.done{background:var(--okbg)}
+.act.done .ic{background:var(--ok);color:#fff}
+.act.done .tx span{color:var(--ok)}
+.act.done .go{background:var(--ok);border-color:var(--ok);color:#fff;cursor:default}
+.slots{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.spin{width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.msg{border:1px solid var(--line);border-radius:7px;padding:8px;margin-top:8px}
+.msg .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.msg .hd b{font-size:12px;display:flex;align-items:center;gap:6px}
+.msg .to{font-size:11px;color:var(--mut)}
+.msg .ft{display:flex;align-items:center;gap:8px;margin-top:6px}
+.msg .ft .cnt{font-size:11px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:6px;padding:6px 11px;font-weight:bold;font-size:12px;background:var(--g);color:var(--gt)}
+.btn:hover{background:var(--gd);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row .btn:last-child{margin-left:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{width:28px;color:var(--gi)}
+.tbl b,.tbl .mut{display:block}
+.tbl .r{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;margin-top:10px}
+.kv span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:9px;padding:6px 0;font-size:12px}
+.tl .ic{width:24px;height:24px;border-radius:50%;background:var(--gl);color:var(--gi);display:flex;align-items:center;justify-content:center;flex:none}
+.tl b{display:block}
+.tl .w{margin-left:auto;font-size:11px;color:var(--mut);white-space:nowrap}
+.kb{border:1px solid var(--line);border-radius:6px;margin-top:5px}
+.kb summary{padding:7px 9px;cursor:pointer;font-weight:bold;font-size:12px;list-style:none;display:flex;align-items:center;gap:7px}
+.kb summary::-webkit-details-marker{display:none}
+.kb summary svg{color:var(--gi)}
+.kb div{padding:0 9px 8px 31px;font-size:12px;color:var(--mut)}
+.toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-14px);opacity:0;display:flex;align-items:center;gap:8px;background:var(--gd);color:#fff;padding:8px 13px;border-radius:7px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:.22s;pointer-events:none;max-width:calc(100% - 24px);z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){
+  body{padding:8px}
+  .fld{grid-template-columns:1fr;gap:3px}
+  .fld>label{padding:0}
+  .tabs .prog{display:none}
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{font-size:14px}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4;padding:var(--gap)}
-.wrap{display:flex;flex-direction:column;gap:var(--gap);width:100%}
-
-/* ---------- Header ---------- */
-.head{background:var(--ink);color:var(--on-ink);border-radius:var(--r);padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px}
-.brand img{height:30px;width:auto;display:block}
-.brand .wm{font-weight:800;font-size:1.5rem;letter-spacing:-.5px}
-.brand .wm b{color:var(--accent)}
-.brand h1{font-size:1rem;font-weight:700;line-height:1.2}
-.brand p{font-size:.8rem;opacity:.75}
-.sep{width:1px;align-self:stretch;background:#ffffff40}
-.kpis{display:flex;gap:5px;flex-wrap:wrap}
-.kpi{border:1px solid #ffffff40;border-radius:var(--r);padding:3px 9px;text-align:center;min-width:92px}
-.kpi b{display:block;font-size:1.1rem;color:var(--accent);line-height:1.2}
-.kpi span{font-size:.7rem;opacity:.8}
-
-/* ---------- Blocs ---------- */
-.note{background:var(--accent);color:var(--ink);border-radius:var(--r);padding:6px 10px;font-weight:600;font-size:.88rem}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
-.card.dark{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
-.card h2{display:flex;align-items:center;gap:8px;font-size:1rem;margin-bottom:6px}
-.card h2 i{font-style:normal;background:var(--ink);color:var(--accent);border-radius:var(--r);min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
-.card.dark h2 i{background:var(--accent);color:var(--ink)}
-.card h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.4px;margin:6px 0 3px;border-bottom:2px solid var(--accent);display:inline-block}
-.card.dark h3{color:var(--on-ink)}
-.full{grid-column:1/-1}
-ul{list-style:none}
-li{padding:2px 0 2px 14px;position:relative}
-li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:6px;background:var(--accent);border-radius:1px}
-.card.dark li::before{background:var(--accent)}
-
-/* modèles de réponse (cliquables = copie) */
-.tpl{border:1px dashed #000;border-radius:var(--r);padding:6px 8px;margin:3px 0;cursor:pointer;font-size:.9rem;background:var(--bg);position:relative}
-.tpl:hover{background:#e6fbfb;border-style:solid}
-.tpl small{display:block;font-weight:700;font-size:.7rem;text-transform:uppercase;margin-bottom:1px}
-.tpl.copied::after{content:"Copié ✓";position:absolute;right:6px;top:4px;background:var(--ink);color:var(--accent);padding:0 6px;border-radius:var(--r);font-size:.7rem;font-weight:700}
-
-/* tableau */
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--ink);color:var(--on-ink);text-align:left;padding:4px 8px}
-th:first-child{border-radius:var(--r) 0 0 0}th:last-child{border-radius:0 var(--r) 0 0}
-td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:hover td{background:#f0fcfc}
-td b{border-bottom:2px solid var(--accent)}
-
-/* boutons */
-.btns{display:flex;flex-wrap:wrap;gap:var(--gap);margin:4px 0}
-button,select{font:inherit;border-radius:var(--r);cursor:pointer}
-.btn{background:var(--ink);color:var(--on-ink);border:1px solid var(--ink);padding:4px 10px;font-weight:600}
-.btn:hover{border-color:var(--accent)}
-.btn.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-.btn.ghost{background:#fff;color:var(--ink)}
-#out{min-height:60px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;margin:4px 0;font-size:.9rem;white-space:pre-line}
-#out.empty{opacity:.55;font-style:italic}
-
-/* annuaire */
-.fld{display:flex;flex-direction:column;gap:2px;margin:4px 0}
-.fld label{font-size:.75rem;font-weight:700;text-transform:uppercase}
-select{padding:4px 6px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
-.num{background:var(--ink);color:var(--on-ink);border-radius:var(--r);padding:6px 10px;margin-top:5px;font-size:.9rem}
-.num b{color:var(--accent);font-size:1.15rem;display:block}
-.num.empty{background:var(--bg);color:var(--ink);border:1px dashed #000;opacity:.7}
-
-/* à ne pas faire */
-.dont{background:var(--ink);color:var(--on-ink);border-radius:var(--r);padding:8px 10px}
-.dont h2{font-size:1rem;margin-bottom:4px;color:var(--accent)}
-.dont ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 14px}
-.dont li::before{content:"✕";background:none;color:var(--accent);width:auto;height:auto;top:2px;font-size:.8rem;font-weight:700}
-.foot{text-align:center;font-size:.72rem;opacity:.7;padding:2px}
-.card,.head,.dont,.note{min-width:0;overflow-wrap:anywhere}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.sep{display:none}}
-@media(max-width:900px){
-  body{font-size:13px}
-  .brand{flex-wrap:wrap;gap:6px}.sep{display:none}
-  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.kpi{min-width:0}
-  table,thead,tbody,tr,th,td{display:block;width:100%}
-  tr:first-child{display:none}
-  tr{border-bottom:1px solid var(--line);padding:3px 0}
-  td{border:0;padding:1px 4px}
-  td:nth-child(1)::before{content:"Besoin : ";font-weight:700}
-  td:nth-child(3){font-size:.8rem;opacity:.85}
-  .dont ul{grid-template-columns:minmax(0,1fr)}
+@media (max-width:380px){
+  .tabs{padding:0 2px;gap:0}
+  .tabs button{flex:1;min-width:0;flex-direction:column;gap:2px;padding:7px 1px 6px;font-size:10.5px}
+  .cli .h{align-items:flex-start}
+  .logo{height:26px;max-width:90px}
+  body{font-size:12px}
+  .pill{padding:3px 6px;font-size:11px}
+  .act{gap:7px;padding:7px 6px}
+  .act .ic{width:22px;height:22px}
+  .act .go{min-width:0;padding:4px 7px}
+  .msg .to{width:100%}
 }
-html,body{max-width:100%;overflow-x:hidden}
-.wrap,.grid,.card,.head,.dont,.note,.tpl,table,td,li,p,div{min-width:0;max-width:100%}
-.card,.tpl,td,li,p,.note,#out,.num,h1,h2{word-wrap:break-word;overflow-wrap:break-word;word-break:break-word}
-@media(max-width:900px){
-  .grid{display:flex;flex-direction:column;gap:var(--gap)}
-  .grid>*{width:100%}
-  select,.btn{max-width:100%}
-}
-/* 40px entre chaque partie */
-.wrap{gap:40px}
-.grid,.grid[class]{gap:40px}
-/* pastilles numérotées : dégradé noir -> gris très clair (couleurs en ligne) */
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-say" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6M9 13h6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2M18 17v2M7 14h.01M17 14h.01"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></symbol>
+  <symbol id="i-med" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-graduation" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+</svg>
+
 <div class="wrap">
+<div class="cli">
+  <div class="h">
+    <div class="av" id="av"></div>
+    <div><div class="nm" id="nm"></div><div class="sb" id="sb"></div></div>
+    <img class="logo" id="logo" alt="">
+  </div>
+  <div class="flags" id="flags">
+    <span class="idb" id="idb"></span>
+  </div>
+</div>
 
-<!-- ===== BANDEAU 1 : EN-TÊTE ===== -->
-<header class="head">
-  <div class="brand">
-    <!-- LOGO : coller l'URL du logo MyUnisoft dans src ; à défaut le texte s'affiche -->
-    <img id="logo" src="" alt="MyUnisoft" style="display:none">
-    <span class="wm" id="wm">My<b>Unisoft</b></span>
-    <div class="sep"></div>
-    <div>
-      <h1>Script conseiller · canaux écrits</h1>
-      <p>Cabinets d'expertise comptable &amp; clients TPE/PME</p>
+<div class="tabs" id="tabs">
+  <button class="on" data-v="v-flow"></button>
+  <button data-v="v-cli"></button>
+  <button data-v="v-hist"></button>
+  <button data-v="v-kb"></button>
+  <span class="prog"><span id="progTxt">0/4</span><i><b id="progBar"></b></i></span>
+</div>
+
+<div class="body">
+<div class="view on" id="v-flow">
+  <section class="st open" data-s="0">
+    <header><span class="num">1</span><span class="tt" id="t1"></span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <div class="say"><svg class="i s"><use href="#i-say"/></svg><span id="idSay"></span></div>
+      <ul class="chk" id="idChk"></ul>
+      <div class="row"><span></span><button class="btn" id="idOk" disabled></button></div>
     </div>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><b>1 000+</b><span>cabinets clients</span></div>
-    <div class="kpi"><b>~250 000</b><span>dossiers gérés</span></div>
-    <div class="kpi"><b>100+</b><span>API disponibles</span></div>
-    <div class="kpi"><b>95 %</b><span>satisfaction</span></div>
-  </div>
-</header>
-
-<div class="note">Note privée : consultez les notes du bot avant de reposer des questions au client (profil, besoin, module concerné).</div>
-
-<div class="grid">
-
-<!-- ===== BANDEAU 2 : ACCUEILLIR ===== -->
-<section class="card">
-  <h2><i style="background:#000000;color:#ffffff">1</i>Accueillir</h2>
-  <div class="tpl" data-copy="Bonjour, merci de contacter MyUnisoft. Je suis [Prénom], conseiller. Je vois que vous nous écrivez au sujet de [sujet] : je prends le relais. Pouvez-vous me préciser si vous êtes expert-comptable, collaborateur de cabinet ou dirigeant d'entreprise ?"><small>Message d'accueil · cliquer pour copier</small>Bonjour, merci de contacter MyUnisoft. Je suis [Prénom], conseiller. Je vois que vous nous écrivez au sujet de [sujet] : je prends le relais. Pouvez-vous me préciser si vous êtes expert-comptable, collaborateur de cabinet ou dirigeant d'entreprise ?</div>
-</section>
-
-<!-- ===== BANDEAU 3 : COMPRENDRE LE BESOIN ===== -->
-<section class="card">
-  <h2><i style="background:#272727;color:#ffffff">2</i>Comprendre le besoin</h2>
-  <ul>
-    <li><b>Profil</b> : cabinet (expert-comptable, collaborateur) ou client TPE/PME</li>
-    <li><b>Taille du cabinet</b> : nombre de collaborateurs et de dossiers</li>
-    <li><b>Outil actuel</b> : logiciel de production, de gestion interne, de facturation</li>
-    <li><b>Besoin principal</b> : production, pilotage, gestion du cabinet, facture électronique</li>
-    <li><b>Échéance</b> : réforme de la facturation électronique, bascule souhaitée</li>
-    <li><b>Interlocuteur</b> : décideur ou utilisateur, rendez-vous à proposer</li>
-  </ul>
-  <h3>Cibles</h3>
-  <p>Cabinets d'expertise comptable · commissaires aux comptes · TPE/PME accompagnées par leur cabinet</p>
-</section>
-
-<!-- ===== BANDEAU 5 : FACTURE ÉLECTRONIQUE ===== -->
-<section class="card dark">
-  <h2><i style="background:#4f4f4f;color:#ffffff">3</i>Facture électronique</h2>
-  <ul>
-    <li>Plateforme Agréée (PA) intégrée à la solution du cabinet</li>
-    <li>Factures de vente validées remontées en écritures dans la production</li>
-    <li>Transmission automatique, sans manipulation supplémentaire</li>
-    <li>Compatibilité native avec jefacture.com</li>
-    <li>Tarifs sur devis : proposer un rendez-vous avec un conseiller</li>
-  </ul>
-  <h3>Livre blanc</h3>
-  <p>Proposer le livre blanc « La facture électronique » à envoyer par e-mail après accord du client.</p>
-</section>
-
-<!-- ===== BANDEAU 4 : ORIENTER VERS LES PRODUITS ===== -->
-<section class="card full">
-  <h2><i style="background:#767676;color:#ffffff">4</i>Orienter vers les produits</h2>
-  <table>
-    <tr><th>Besoin exprimé</th><th>Solution MyUnisoft</th><th>À retenir</th></tr>
-    <tr><td>Production comptable et fiscale, saisie automatisée, déclarations</td><td><b>MyU Production Comptable et Fiscale</b></td><td>Plateforme collaborative cabinet/client, données partagées en temps réel, 100 % souveraine</td></tr>
-    <tr><td>Organisation du cabinet, temps, missions, rentabilité</td><td><b>MyU Gestion interne</b></td><td>Portefeuille clients, suivi des missions et obligations, facturation synchronisée à la compta</td></tr>
-    <tr><td>Prévisions, budgets, accompagnement des dirigeants</td><td><b>MyU Pilotage financier (Predict)</b></td><td>Prévisionnel personnalisé assisté par IA, connecté à MyUnisoft</td></tr>
-    <tr><td>Tableaux de bord, comparaison de portefeuille</td><td><b>MyU Dataviz</b></td><td>Dashboards Power BI, comparaisons par code NAF</td></tr>
-    <tr><td>Devis, factures, encaissements pour les TPE/PME</td><td><b>MyU Gestion</b> (Start, Business, Performance)</td><td>Factur-X, suivi des paiements, compte pro ; Business : multi-utilisateurs ; Performance : CRM intégré</td></tr>
-    <tr><td>Facture électronique obligatoire</td><td><b>Plateforme Agréée MyUnisoft</b></td><td>Intégrée nativement à la production, compatible jefacture.com</td></tr>
-    <tr><td>Prise en main, formation</td><td><b>MyUnisoft Academy</b></td><td>Formations (Qualiopi) et Customer Success Manager dédié</td></tr>
-  </table>
-</section>
-
-<!-- ===== BANDEAU 6 : RÉPONSES RAPIDES ===== -->
-<section class="card">
-  <h2><i style="background:#9d9d9d;color:#000000">5</i>Réponses rapides</h2>
-  <div class="tpl" data-copy="Je vérifie cela auprès de l'équipe concernée et je reviens vers vous dans quelques instants."><small>Mise en attente</small>Je vérifie cela auprès de l'équipe concernée et je reviens vers vous dans quelques instants.</div>
-  <div class="tpl" data-copy="Je ne dispose pas de cette information à cet instant. Je préfère ne pas vous donner une réponse approximative : je la vérifie et je reviens vers vous."><small>Information indisponible</small>Je ne dispose pas de cette information à cet instant. Je préfère ne pas vous donner une réponse approximative : je la vérifie et je reviens vers vous.</div>
-  <div class="tpl" data-copy="Souhaitez-vous que l'on poursuive par téléphone ? Un conseiller peut vous rappeler à l'horaire de votre choix, du lundi au vendredi."><small>Proposer un appel</small>Souhaitez-vous que l'on poursuive par téléphone ? Un conseiller peut vous rappeler à l'horaire de votre choix, du lundi au vendredi.</div>
-  <div class="tpl" data-copy="Merci pour votre échange. Je reste disponible si besoin, et votre Customer Success Manager peut également vous accompagner. Belle journée !"><small>Clôture</small>Merci pour votre échange. Je reste disponible si besoin, et votre Customer Success Manager peut également vous accompagner. Belle journée !</div>
-</section>
-
-<!-- ===== BANDEAU 7 : AIDE À LA DISCUSSION ===== -->
-<section class="card">
-  <h2><i style="background:#c5c5c5;color:#000000">6</i>Aide à la discussion</h2>
-  <div class="btns" id="topics"></div>
-  <div id="out" class="empty">Aucun sujet sélectionné.</div>
-  <button class="btn" id="copyOut">Copier le texte</button>
-</section>
-
-<!-- ===== BANDEAU 8 : AIDE ANNUAIRE ===== -->
-<section class="card">
-  <h2><i style="background:#ececec;color:#000000">7</i>Aide annuaire</h2>
-  <div class="fld"><label for="s1">Profil</label>
-    <select id="s1"><option value="">— choisir —</option><option>Expert-comptable</option><option>Collaborateur de cabinet</option><option>Dirigeant TPE/PME</option></select></div>
-  <div class="fld"><label for="s2">Sujet</label>
-    <select id="s2"><option value="">— choisir —</option><option>Support technique</option><option>Offre commerciale</option><option>Facture électronique</option><option>Formation (Academy)</option></select></div>
-  <div class="fld"><label for="s3">Interlocuteur</label>
-    <select id="s3"><option value="">— choisir —</option><option>Customer Success Manager</option><option>Équipe commerciale</option><option>Support en ligne</option></select></div>
-  <div class="num empty" id="num">Renseignez les trois champs pour afficher le numéro.</div>
-  <p style="font-size:.72rem;opacity:.7;margin-top:3px">Numéros fictifs, uniquement pour la démonstration.</p>
-</section>
-
+  </section>
+  <section class="st" data-s="1">
+    <header><span class="num">2</span><span class="tt" id="t2"></span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <div class="fld"><label id="motifLbl"></label><select id="motif"></select></div>
+      <div id="fields"></div>
+      <div class="say"><svg class="i s"><use href="#i-say"/></svg><span id="refo"></span></div>
+      <div class="row"><span></span><button class="btn" id="qOk"></button></div>
+    </div>
+  </section>
+  <section class="st" data-s="2">
+    <header><span class="num">3</span><span class="tt" id="t3"></span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <ul class="cov" id="cov"></ul>
+      <div class="say"><svg class="i s"><use href="#i-say"/></svg><span id="covSay"></span></div>
+      <div class="row"><span></span><button class="btn" id="cOk"></button></div>
+    </div>
+  </section>
+  <section class="st" data-s="3">
+    <header><span class="num">4</span><span class="tt" id="t4"></span><span class="sum"></span><svg class="i chev"><use href="#i-down"/></svg></header>
+    <div class="bd">
+      <div class="acts" id="acts"></div>
+      <div class="msg">
+        <div class="hd"><b><svg class="i s"><use href="#i-send"/></svg><span id="msgLbl"></span></b>
+          <span class="pills" id="chan"><button class="pill on" data-c="sms">SMS</button><button class="pill" data-c="mail"></button></span>
+          <span class="to" id="to"></span></div>
+        <textarea id="msgTxt" rows="3"></textarea>
+        <div class="ft"><span class="cnt" id="msgCnt"></span><button class="btn" id="msgSend" style="margin-left:auto"></button></div>
+      </div>
+    </div>
+  </section>
 </div>
-
-<div class="foot">Page de démonstration · équipe Presales Diabolocom · © Diabolocom</div>
+<div class="view" id="v-cli"><table class="tbl" id="contracts"></table><div class="kv" id="kv"></div></div>
+<div class="view" id="v-hist"><ul class="tl" id="hist"></ul></div>
+<div class="view" id="v-kb"><input type="text" id="kbq"><div id="kbl"></div></div>
 </div>
+</div>
+<div class="toast" id="toast"><svg class="i"><use href="#i-checkc"/></svg><span></span></div>
 
-<!-- SNIPPET CHATBOT : coller ici le code d'intégration, ne rien modifier au-dessus -->
-
+<script type="application/json" id="spec">{"meta": {"company": "MyUnisoft", "lang": "fr", "color": "#000000", "logoUrl": "https://cjec.anecs-cjec.org/wp-content/uploads/sites/5/2023/06/MyUnisoft_Logo_Kit_presse-1.png"}, "labels": {"contractsTab": "Abonnements", "customerIdLabel": "N° Cabinet", "analysisStep": "Diagnostic"}, "customer": {"civility": "Madame", "firstName": "Sophie", "lastName": "Martin", "customerId": "CAB-48291", "phone": "01 45 87 96 32", "email": "s.martin@expert-conseil-plus.fr", "segments": [{"icon": "bank", "label": "Cabinet d'expertise"}, {"icon": "check", "label": "Plateforme Agréée"}], "contracts": [{"icon": "app", "title": "Production Comptable · Cabinet", "detail": "Pack 100 dossiers collaboratifs", "amount": "Sur devis"}, {"icon": "file", "title": "MyU Gestion First UP · TPE", "detail": "Facturation électronique", "amount": "0 € / mois"}], "details": [{"label": "SIRET", "value": "784 512 369 00045"}, {"label": "Rôle", "value": "Expert-comptable associée"}], "history": [{"icon": "app", "title": "Paramétrage e-reporting", "detail": "Chat", "when": "2 jours"}, {"icon": "phone", "title": "Erreur rapprochement bancaire", "detail": "Téléphone", "when": "1 mois"}, {"icon": "mail", "title": "Demande devis Performance", "detail": "Email", "when": "3 mois"}]}, "identification": {"say": "« Bonjour, pour sécuriser notre échange, pouvez-vous me confirmer le numéro SIRET de votre cabinet et l'adresse email de votre compte administrateur ? »", "checks": [{"label": "Numéro SIRET", "value": "784 512 369 00045"}, {"label": "Email administrateur", "value": "s.martin@expert-conseil-plus.fr"}, {"label": "Annonce de l'enregistrement", "value": ""}]}, "motifs": [{"id": "inc_ocr", "label": "Incident traitement OCR", "fields": [{"id": "format", "label": "Format du document", "options": ["Factur-X", "PDF", "Image", "Autre"], "default": 1, "showIf": []}, {"id": "serveur", "label": "Statut serveurs cloud", "options": ["Opérationnel", "Dégradé"], "default": 0, "showIf": []}, {"id": "blocage", "label": "Nature du blocage", "options": ["Rejet total", "Données erronées", "Lenteur"], "default": 0, "showIf": []}, {"id": "persiste", "label": "État du dysfonctionnement", "options": ["Résolu", "Persistant"], "default": 1, "showIf": [{"field": "blocage", "in": ["Rejet total", "Données erronées"]}]}], "recap": "« Si je résume, vous rencontrez un problème de type {blocage|lower} lors du traitement OCR d'un document au format {format}. C'est bien cela ? »", "coverage": [{"when": [], "level": "info", "text": "Données sécurisées (ISO 27001 déc. 2025)"}, {"when": [{"field": "format", "in": ["Factur-X", "PDF"]}], "level": "ok", "text": "Format supporté nativement"}, {"when": [{"field": "format", "in": ["Image", "Autre"]}], "level": "warn", "text": "Format non optimisé pour l'OCR"}, {"when": [{"field": "serveur", "in": ["Opérationnel"]}], "level": "ok", "text": "Cloud souverain MyUnisoft opérationnel"}, {"when": [{"field": "serveur", "in": ["Dégradé"]}], "level": "warn", "text": "Incident global en cours"}, {"when": [{"field": "persiste", "in": ["Persistant"]}], "level": "warn", "text": "Escalade technique requise"}], "say": [{"when": [{"field": "serveur", "in": ["Dégradé"]}], "text": "« Nos serveurs cloud souverain rencontrent actuellement une perturbation. Nos équipes sont mobilisées, je vous invite à patienter. »"}, {"when": [{"field": "format", "in": ["Image", "Autre"]}], "text": "« Le format {format} n'est pas idéal pour notre OCR. Privilégiez le PDF ou le Factur-X pour une reconnaissance optimale. J'ouvre un dossier pour analyse. »"}, {"when": [], "text": "« Je crée un ticket d'assistance pour ce blocage. Vos données restent totalement sécurisées grâce à notre certification ISO 27001. »"}], "actions": [{"when": [], "icon": "folder", "title": "Ticket Support", "detail": "Assistance technique", "button": "Créer", "done": "Ticket {reference} créé", "slots": false, "reference": "INC-40917"}, {"when": [{"field": "persiste", "in": ["Persistant"]}], "icon": "transfer", "title": "Support Niveau 2", "detail": "Transfert expert", "button": "Escalader", "done": "Dossier transféré au N2", "slots": false, "reference": ""}, {"when": [{"field": "persiste", "in": ["Persistant"]}], "icon": "cal", "title": "Rappel expert technique", "detail": "", "button": "OK", "done": "Rappel N2 planifié", "slots": true, "reference": ""}, {"when": [{"field": "format", "in": ["Image", "Autre"]}], "icon": "file", "title": "Notice formats supportés", "detail": "Par e-mail", "button": "Envoyer", "done": "Notice envoyée au cabinet", "slots": false, "reference": ""}, {"when": [{"field": "serveur", "in": ["Dégradé"]}], "icon": "alert", "title": "Abonnement alertes", "detail": "Statut des serveurs", "button": "Abonner", "done": "Cabinet abonné aux alertes", "slots": false, "reference": ""}], "message": "MyUnisoft : {civility} {lastName}, votre ticket d'assistance {reference} a bien été créé. Vous pouvez suivre son avancement directement depuis votre espace cabinet sur la plateforme MyUnisoft."}, {"id": "e_invoicing", "label": "Assistance Facturation Électronique", "fields": [{"id": "type", "label": "Besoin", "options": ["Émission", "Réception", "Paramétrage Peppol"], "default": 0, "showIf": []}, {"id": "offre", "label": "Offre concernée", "options": ["MyU First UP", "Offre Pro"], "default": 0, "showIf": []}, {"id": "vol", "label": "Volume émis", "options": ["Moins de 5", "5 ou plus"], "default": 0, "showIf": [{"field": "type", "in": ["Émission"]}, {"field": "offre", "in": ["MyU First UP"]}]}, {"id": "statut", "label": "Portail collaboratif", "options": ["Réception active", "Réception bloquée"], "default": 0, "showIf": [{"field": "type", "in": ["Réception"]}]}, {"id": "erreur", "label": "Erreur constatée", "options": ["Rejet DGFiP", "Erreur Peppol", "Aucune"], "default": 2, "showIf": []}], "recap": "« Si je résume, {civility} {lastName}, vous nous contactez pour un besoin de {type|lower} sur l'offre {offre}. C'est bien cela ? »", "coverage": [{"when": [], "level": "info", "text": "MyUnisoft : Plateforme Agréée (PA) DGFiP depuis le 15/04/2026"}, {"when": [], "level": "info", "text": "Sécurité cloud garantie (ISO 27001)"}, {"when": [{"field": "type", "in": ["Réception"]}], "level": "ok", "text": "Réception illimitée incluse (TPE/PME)"}, {"when": [{"field": "type", "in": ["Réception"]}, {"field": "statut", "in": ["Réception bloquée"]}], "level": "warn", "text": "Valider l'activation sur le portail collaboratif"}, {"when": [{"field": "offre", "in": ["MyU First UP"]}, {"field": "vol", "in": ["Moins de 5"]}], "level": "ok", "text": "Quota d'émission gratuit respecté"}, {"when": [{"field": "offre", "in": ["MyU First UP"]}, {"field": "vol", "in": ["5 ou plus"]}], "level": "warn", "text": "Limite atteinte (5 factures max/mois)"}, {"when": [{"field": "erreur", "in": ["Erreur Peppol"]}], "level": "warn", "text": "Vérifier la configuration des protocoles Peppol"}], "say": [{"when": [{"field": "offre", "in": ["MyU First UP"]}, {"field": "vol", "in": ["5 ou plus"]}], "text": "« La limite de 5 factures par mois de l'offre gratuite est atteinte. J'ouvre un ticket et nous pouvons vous proposer un devis pour une offre pro. »"}, {"when": [{"field": "erreur", "in": ["Erreur Peppol"]}], "text": "« Il semble y avoir un blocage avec les protocoles d'interopérabilité Peppol. Je crée un ticket pour nos experts techniques. »"}, {"when": [], "text": "« En tant que Plateforme Agréée, nous allons vérifier votre paramétrage. Je crée un ticket d'assistance pour votre cabinet. »"}], "actions": [{"when": [], "icon": "folder", "title": "Ticket d'assistance", "detail": "Support technique", "button": "Créer", "done": "Ticket {reference} créé", "slots": false, "reference": "TKT-89524"}, {"when": [{"field": "offre", "in": ["MyU First UP"]}, {"field": "vol", "in": ["5 ou plus"]}], "icon": "euro", "title": "Devis offre pro", "detail": "Start ou Business", "button": "Générer", "done": "Devis envoyé à {email}", "slots": false, "reference": ""}, {"when": [{"field": "erreur", "in": ["Erreur Peppol"]}], "icon": "transfer", "title": "Expertise technique", "detail": "Spécialiste Peppol", "button": "Transférer", "done": "Dossier transféré à l'expert", "slots": false, "reference": ""}, {"when": [{"field": "type", "in": ["Réception"]}, {"field": "statut", "in": ["Réception bloquée"]}], "icon": "book", "title": "Guide portail collaboratif", "detail": "Par e-mail", "button": "Envoyer", "done": "Guide d'activation envoyé", "slots": false, "reference": ""}, {"when": [{"field": "erreur", "in": ["Rejet DGFiP"]}], "icon": "search", "title": "Analyse des logs", "detail": "Connexion DGFiP", "button": "Lancer", "done": "Analyse des rejets en cours", "slots": false, "reference": ""}], "message": "MyUnisoft : votre demande d'assistance facturation électronique {reference} est enregistrée. Suivez son traitement en direct sur votre plateforme MyUnisoft ou contactez-nous au 01 87 44 95 80."}, {"id": "upgrade_tpe", "label": "Évolution offre MyU Gestion", "fields": [{"id": "vol", "label": "Volume d'émission", "options": ["Faible (< 5)", "Moyen (> 5)", "Important"], "default": 1, "showIf": []}, {"id": "offre", "label": "Offre souhaitée", "options": ["Start", "Business", "Performance", "À définir"], "default": 0, "showIf": []}, {"id": "besoin", "label": "Besoin principal", "options": ["Ventes", "Achats et Paiements", "Pilotage et IA"], "default": 0, "showIf": [{"field": "offre", "in": ["À définir"]}]}, {"id": "urg", "label": "Déploiement", "options": ["Immédiatement", "Ce mois-ci", "Plus tard"], "default": 1, "showIf": []}], "recap": "« Si je résume, vous souhaitez faire évoluer ce client TPE vers l'offre {offre}, car son volume de factures est {vol|lower}. Le déploiement serait à faire {urg|lower}. C'est bien cela ? »", "coverage": [{"when": [{"field": "vol", "in": ["Faible (< 5)"]}], "level": "warn", "text": "Volume éligible à MyU Gestion First UP (0 €)"}, {"when": [{"field": "vol", "in": ["Moyen (> 5)", "Important"]}], "level": "ok", "text": "Seuil de 5 factures dépassé : upgrade requis"}, {"when": [], "level": "info", "text": "Tarifs des offres professionnelles sur devis"}, {"when": [{"field": "offre", "in": ["À définir"]}], "level": "info", "text": "Qualification du besoin nécessaire"}, {"when": [{"field": "urg", "in": ["Immédiatement"]}], "level": "warn", "text": "Priorité commerciale haute"}], "say": [{"when": [{"field": "vol", "in": ["Faible (< 5)"]}], "text": "« L'offre gratuite MyU First UP suffit pour ce volume, mais pour des fonctions avancées, je transmets votre demande de devis à nos commerciaux. »"}, {"when": [], "text": "« Le seuil de 5 factures étant dépassé, il faut passer sur une offre professionnelle. Les tarifs étant sur devis, je transfère immédiatement votre demande à notre équipe commerciale. »"}], "actions": [{"when": [], "icon": "folder", "title": "Demande d'évolution", "detail": "Espace cabinet", "button": "Créer", "done": "Dossier {reference} créé", "slots": false, "reference": "EVO-89452"}, {"when": [], "icon": "mail", "title": "Équipe commerciale", "detail": "commercial@myunisoft.fr", "button": "Transférer", "done": "Demande transférée", "slots": false, "reference": ""}, {"when": [{"field": "offre", "in": ["À définir"]}], "icon": "file", "title": "Comparatif des offres", "detail": "Par e-mail", "button": "Envoyer", "done": "Comparatif envoyé", "slots": false, "reference": ""}, {"when": [{"field": "urg", "in": ["Immédiatement"]}], "icon": "cal", "title": "Rendez-vous commercial", "detail": "", "button": "OK", "done": "Rendez-vous planifié", "slots": true, "reference": ""}, {"when": [{"field": "vol", "in": ["Moyen (> 5)", "Important"]}], "icon": "key", "title": "Déblocage temporaire", "detail": "Plateforme Agréée", "button": "Activer", "done": "Émission débloquée (15 j)", "slots": false, "reference": ""}], "message": "MyUnisoft : Madame {lastName}, votre demande d'évolution {reference} pour votre client TPE a bien été transmise. Notre équipe commerciale vous contactera sous 24h. Retrouvez le suivi sur app.myunisoft.fr."}, {"id": "prod_fiscale", "label": "Génération liasse fiscale", "fields": [{"id": "rapprochement", "label": "Rapprochement IA", "options": ["Terminé", "En cours", "En erreur"], "default": 0, "showIf": []}, {"id": "identifiants", "label": "Identifiants DGFiP", "options": ["Valides", "Expirés", "Non configurés"], "default": 0, "showIf": []}, {"id": "echeance", "label": "Échéance légale", "options": ["< 48h", "Cette semaine", "Plus tard"], "default": 1, "showIf": []}, {"id": "urgence", "label": "Impact cabinet", "options": ["Bloquant", "Non bloquant"], "default": 0, "showIf": [{"field": "echeance", "in": ["< 48h", "Cette semaine"]}]}], "recap": "« Si je résume : vous préparez la liasse avec une échéance {echeance|lower}. Le rapprochement bancaire est {rapprochement|lower} et vos identifiants de télétransmission sont {identifiants|lower}. C'est bien cela ? »", "coverage": [{"when": [], "level": "info", "text": "Assistance Production Comptable"}, {"when": [{"field": "rapprochement", "in": ["Terminé"]}], "level": "ok", "text": "Données bancaires à jour"}, {"when": [{"field": "rapprochement", "in": ["En cours", "En erreur"]}], "level": "warn", "text": "Rapprochement bancaire incomplet"}, {"when": [{"field": "identifiants", "in": ["Valides"]}], "level": "ok", "text": "Télétransmission DGFiP opérationnelle"}, {"when": [{"field": "identifiants", "in": ["Expirés", "Non configurés"]}], "level": "warn", "text": "Paramétrage EDI requis"}, {"when": [{"field": "echeance", "in": ["< 48h"]}, {"field": "urgence", "in": ["Bloquant"]}], "level": "warn", "text": "Urgence période fiscale : critique"}, {"when": [{"field": "echeance", "in": ["Plus tard"]}], "level": "ok", "text": "Délai légal confortable"}], "say": [{"when": [{"field": "echeance", "in": ["< 48h"]}, {"field": "urgence", "in": ["Bloquant"]}], "text": "« Vu l'échéance imminente, je qualifie votre demande en priorité haute pour débloquer la télétransmission à la DGFiP au plus vite. »"}, {"when": [{"field": "identifiants", "in": ["Expirés", "Non configurés"]}], "text": "« Nous allons d'abord mettre à jour vos identifiants de télétransmission pour que le cabinet puisse envoyer la liasse. J'ouvre le ticket. »"}, {"when": [], "text": "« Je crée un ticket d'assistance pour vous accompagner sur la génération de votre liasse fiscale. »"}], "actions": [{"when": [], "icon": "folder", "title": "Ticket d'assistance", "detail": "Support Production", "button": "Créer", "done": "Ticket {reference} créé", "slots": false, "reference": "TKT-89021"}, {"when": [{"field": "echeance", "in": ["< 48h"]}, {"field": "urgence", "in": ["Bloquant"]}], "icon": "alert", "title": "Escalade N2", "detail": "Expert liasse fiscale", "button": "Transférer", "done": "Dossier transféré au N2", "slots": false, "reference": ""}, {"when": [{"field": "rapprochement", "in": ["En erreur"]}], "icon": "bank", "title": "Diagnostic IA", "detail": "Relance OCR/Banque", "button": "Lancer", "done": "Diagnostic IA initié", "slots": false, "reference": ""}, {"when": [{"field": "identifiants", "in": ["Expirés", "Non configurés"]}], "icon": "lock", "title": "Mise à jour EDI", "detail": "Procédure par email", "button": "Envoyer", "done": "Procédure envoyée", "slots": false, "reference": ""}, {"when": [{"field": "echeance", "in": ["Plus tard"]}], "icon": "cal", "title": "Point de suivi", "detail": "", "button": "OK", "done": "Point planifié", "slots": true, "reference": ""}], "message": "MyUnisoft : votre demande d'assistance {reference} concernant la liasse fiscale du cabinet est enregistrée. Suivez son avancement depuis votre plateforme MyUnisoft. Nos experts vous répondent rapidement."}, {"id": "advisory_mgt", "label": "Suivi rentabilité cabinet", "fields": [{"id": "module", "label": "Module de pilotage", "options": ["Déjà actif", "À activer"], "default": 1, "showIf": []}, {"id": "affectation", "label": "Affectation dossiers", "options": ["À jour", "À revoir", "Non configurée"], "default": 1, "showIf": []}, {"id": "conseil", "label": "Missions de conseil", "options": ["Oui", "Non", "Plus tard"], "default": 0, "showIf": []}, {"id": "dataviz", "label": "Data Visualization", "options": ["Démontrer", "Planifier"], "default": 0, "showIf": [{"field": "conseil", "in": ["Oui"]}]}, {"id": "blocage", "label": "Point de blocage", "options": ["Saisie des temps", "Facturation", "Aucun"], "default": 2, "showIf": []}], "recap": "« Si je résume : le module de pilotage interne est {module|lower}, et l'affectation de vos dossiers collaborateurs est {affectation|lower}. C'est bien cela ? »", "coverage": [{"when": [], "level": "info", "text": "Pilotage financier du cabinet"}, {"when": [{"field": "module", "in": ["À activer"]}], "level": "warn", "text": "Droits administrateur requis"}, {"when": [{"field": "affectation", "in": ["À revoir", "Non configurée"]}], "level": "warn", "text": "Charge collaborateurs à vérifier"}, {"when": [{"field": "affectation", "in": ["À jour"]}], "level": "ok", "text": "Portefeuilles correctement affectés"}, {"when": [{"field": "conseil", "in": ["Oui"]}], "level": "ok", "text": "Éligible outils DataViz"}, {"when": [{"field": "blocage", "in": ["Saisie des temps"]}], "level": "warn", "text": "Risque sur le calcul de rentabilité"}], "say": [{"when": [{"field": "module", "in": ["À activer"]}], "text": "« Je vais activer le module de gestion interne pour votre cabinet. Nous pourrons ensuite vérifier l'affectation de vos collaborateurs pour suivre leur charge de travail. »"}, {"when": [{"field": "conseil", "in": ["Oui"]}], "text": "« Vos outils de rentabilité sont en place. Puisque vous souhaitez développer vos missions de conseil, je vous propose de découvrir nos fonctionnalités de data visualization. »"}, {"when": [], "text": "« Je note vos besoins pour le suivi de rentabilité. Nous allons paramétrer vos outils de pilotage ensemble sur la plateforme. »"}], "actions": [{"when": [], "icon": "folder", "title": "Dossier pilotage", "detail": "Suivi rentabilité", "button": "Créer", "done": "Dossier {reference} créé", "slots": false, "reference": "MYU-840143"}, {"when": [{"field": "module", "in": ["À activer"]}], "icon": "check", "title": "Module de gestion", "detail": "Pilotage interne", "button": "Activer", "done": "Module activé", "slots": false, "reference": ""}, {"when": [{"field": "affectation", "in": ["À revoir", "Non configurée"]}], "icon": "user", "title": "Affectation dossiers", "detail": "Collaborateurs", "button": "Paramétrer", "done": "Dossiers réaffectés", "slots": false, "reference": ""}, {"when": [{"field": "dataviz", "in": ["Démontrer"]}], "icon": "app", "title": "Data Visualization", "detail": "Écran partagé", "button": "Démontrer", "done": "Démonstration réalisée", "slots": false, "reference": ""}, {"when": [{"field": "dataviz", "in": ["Planifier"]}], "icon": "cal", "title": "Démo DataViz", "detail": "", "button": "OK", "done": "Démonstration planifiée", "slots": true, "reference": ""}, {"when": [{"field": "blocage", "in": ["Saisie des temps"]}], "icon": "graduation", "title": "Formation saisie", "detail": "Webinaire", "button": "Inscrire", "done": "Inscription confirmée", "slots": false, "reference": ""}], "message": "MyUnisoft : votre demande de paramétrage (dossier {reference}) est bien enregistrée. Retrouvez vos indicateurs de rentabilité directement sur votre plateforme MyUnisoft. L'équipe Support."}], "slots": ["Mar. 10h - 10h30", "Mar. 14h - 14h30", "Mer. 09h - 09h30"], "kb": [{"title": "Plateforme Agréée (PA)", "text": "MY UNISOFT a obtenu son immatriculation officielle en tant que Plateforme Agréée auprès de la DGFiP le 15 avril 2026."}, {"title": "Offre gratuite MyU First UP", "text": "Offre à 0 €/mois sans engagement pour les TPE/PME. Inclut la réception illimitée, mais limite l'émission à 5 factures par mois."}, {"title": "Offres payantes", "text": "Les tarifs des offres supérieures (Start, Business, Performance et abonnements cabinets) sont disponibles uniquement sur devis."}, {"title": "Sécurité et certification", "text": "Infrastructure cloud sécurisée et conforme, certifiée ISO 27001 depuis décembre 2025."}, {"title": "Interopérabilité", "text": "La plateforme prend en charge nativement les formats de facturation électronique (Factur-X) et les protocoles Peppol."}, {"title": "Contacts utiles", "text": "Support technique au 01 87 44 95 80 ou via chat (réponse < 2 min). Contact commercial : commercial@myunisoft.fr."}, {"title": "Informations éditeur", "text": "Créée en juin 2018 (350 collaborateurs). Siège : 3 avenue des Prés, 78180 Montigny-le-Bretonneux. French Tech 120 (promo 2026). SIREN 840 143 275, TVA FR73840143275."}, {"title": "Sécurité", "text": "Ne jamais demander le mot de passe administrateur du cabinet, les clés API ou les identifiants DGFiP à l'oral."}], "ui": {"tabFlow": "Traitement", "tabHistory": "Historique", "tabHelp": "Aide", "stepId": "Identification", "stepQualif": "Qualification", "stepActions": "Actions", "idToCheck": "Identité à vérifier", "idVerified": "Identité vérifiée", "verified": "Vérifiée", "validate": "Valider", "continue": "Continuer", "motif": "Motif", "chooseMotif": "Motif de l'appel", "chooseFirst": "Choisissez d'abord un motif.", "chooseSlot": "Choisir un créneau", "doneBtn": "Fait", "alert": "alerte", "alerts": "alertes", "allClear": "Conforme", "action": "action", "actions": "actions", "message": "Message", "email": "E-mail", "mobile": "Mobile", "send": "Envoyer", "chars": "car.", "smsSent": "SMS envoyé", "mailSent": "E-mail envoyé", "search": "Rechercher…", "noResult": "Aucun résultat.", "refPlaceholder": "[n° de dossier]", "mailHello": "Bonjour {civility} {lastName},", "mailBye": "Cordialement,"}}</script>
 <script>
-/* ===== CONFIG : logo ===== */
-const LOGO_URL = ""; // ex : "https://.../logo-myunisoft.png" ; vide = logo texte
-const logo=document.getElementById('logo'), wm=document.getElementById('wm');
-if(LOGO_URL){logo.src=LOGO_URL;logo.style.display='block';wm.style.display='none';
-  logo.onerror=()=>{logo.style.display='none';wm.style.display=''};}
+(function(){
+"use strict";
+var S=JSON.parse(document.getElementById("spec").textContent);
+var U=S.ui,C=S.customer;
+var $=function(s){return document.querySelector(s);},$$=function(s){return [].slice.call(document.querySelectorAll(s));};
+function ico(n,c){return '<svg class="i'+(c?' '+c:'')+'"><use href="#i-'+n+'"/></svg>';}
+function txt(el,t){el.textContent=t==null?"":String(t);return el;}
+var tT;function toast(t){var e=$("#toast");e.lastChild.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(function(){e.classList.remove("show");},2300);}
 
-/* copie des modèles */
-function copy(t,el){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});
-  if(el){el.classList.add('copied');setTimeout(()=>el.classList.remove('copied'),1200);}}
-document.querySelectorAll('.tpl').forEach(e=>e.onclick=()=>copy(e.dataset.copy,e));
+/* Intégration CTI : la plateforme peut injecter l'appelant réel. */
+(function(){try{var q=new URLSearchParams(location.search);
+  if(q.get("name")){var p=q.get("name").trim().split(/\s+/);C.firstName=p.shift()||C.firstName;C.lastName=p.join(" ")||C.lastName;}
+  if(q.get("phone"))C.phone=q.get("phone");if(q.get("email"))C.email=q.get("email");if(q.get("id"))C.customerId=q.get("id");
+}catch(e){}})();
 
-/* sujets */
-const TOPICS={
- "Production comptable":"MyU Production Comptable et Fiscale : plateforme collaborative où le cabinet et ses clients TPE/PME accèdent aux mêmes données en temps réel. Saisie transformée en écritures automatiques, déclarations fiscales, GED.",
- "Gestion du cabinet":"MyU Gestion interne : portefeuille clients, suivi des missions et des obligations, analyse de rentabilité, facturation synchronisée avec la comptabilité.",
- "Pilotage financier":"MyU Pilotage financier (Predict) : prévisions et budgets personnalisés générés en quelques minutes grâce à l'IA, pour accompagner les dirigeants. MyU Dataviz complète avec des tableaux de bord.",
- "Facture électronique":"Plateforme Agréée MyUnisoft, intégrée nativement : les factures sont transmises automatiquement et remontent en écritures dans la production. Compatible jefacture.com. Tarifs sur devis.",
- "Souveraineté":"Plateforme hébergée en France, équipes de développement en France, aucune dépendance à un fournisseur non européen. Données certifiées par les experts-comptables.",
- "Formation & rendez-vous":"MyUnisoft Academy (organisme certifié Qualiopi) et Customer Success Manager dédié. Proposer un rendez-vous ou un rappel téléphonique."
-};
-const tb=document.getElementById('topics'),out=document.getElementById('out');
-Object.keys(TOPICS).forEach(k=>{const b=document.createElement('button');b.className='btn ghost';b.textContent=k;
- b.onclick=()=>{tb.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  out.textContent=TOPICS[k];out.classList.remove('empty');};tb.appendChild(b);});
-document.getElementById('copyOut').onclick=()=>{if(!out.classList.contains('empty'))copy(out.textContent)};
+/* ---------- en-tête ---------- */
+txt($("#av"),((C.firstName||" ")[0]+(C.lastName||" ")[0]).toUpperCase().trim());
+txt($("#nm"),(C.firstName+" "+C.lastName).trim());
+txt($("#sb"),S.labels.customerIdLabel+" "+C.customerId);
+if(S.meta.logoUrl){$("#logo").src=S.meta.logoUrl;$("#logo").alt=S.meta.company;$("#logo").onerror=function(){this.style.display="none";};}else{$("#logo").style.display="none";}
+function idBadge(ok){var b=$("#idb");b.classList.toggle("on",ok);b.innerHTML=ico(ok?"shield":"lock","s")+"<span></span>";txt(b.lastChild,ok?U.idVerified:U.idToCheck);}
+idBadge(false);
+(C.segments||[]).forEach(function(s){var f=document.createElement("span");f.className="flag";f.innerHTML=ico(s.icon,"s")+"<span></span>";txt(f.lastChild,s.label);$("#flags").appendChild(f);});
 
-/* annuaire fictif */
-const num=document.getElementById('num'),sel=['s1','s2','s3'].map(i=>document.getElementById(i));
-function upd(){const v=sel.map(s=>s.value);
- if(v.every(Boolean)){const h=[...v.join('')].reduce((a,c)=>(a*31+c.charCodeAt(0))%90,0)+10;
-  num.className='num';num.innerHTML=v[2]+' · '+v[1]+'<b>01 00 00 00 '+h+'</b>';}
- else{num.className='num empty';num.textContent='Renseignez les trois champs pour afficher le numéro.';}}
-sel.forEach(s=>s.onchange=upd);
+/* ---------- onglets ---------- */
+var TABS=[["route",U.tabFlow],["user",S.labels.contractsTab],["hist",U.tabHistory],["book",U.tabHelp]];
+$$("#tabs button").forEach(function(b,i){b.innerHTML=ico(TABS[i][0],"s")+"<span></span>";txt(b.lastChild,TABS[i][1]);
+  b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+  $$(".view").forEach(function(v){v.classList.toggle("on",v.id===b.dataset.v);});});});
+txt($("#t1"),U.stepId);txt($("#t2"),U.stepQualif);txt($("#t3"),S.labels.analysisStep);txt($("#t4"),U.stepActions);
+txt($("#idOk"),U.validate);txt($("#qOk"),U.validate);txt($("#cOk"),U.continue);txt($("#motifLbl"),U.motif);
+txt($("#msgLbl"),U.message);txt($("#chan").children[1],U.email);$("#kbq").placeholder=U.search;
+
+/* ---------- accordéon ---------- */
+var steps=$$(".st"),doneSteps={};
+function openStep(i){steps.forEach(function(s,k){s.classList.toggle("open",k===i);});}
+steps.forEach(function(s,i){s.querySelector("header").addEventListener("click",function(){if(s.classList.contains("open"))s.classList.remove("open");else openStep(i);});});
+function prog(){var n=Object.keys(doneSteps).length;txt($("#progTxt"),n+"/4");$("#progBar").style.width=(n*25)+"%";}
+function finish(i,sum){doneSteps[i]=1;steps[i].classList.add("done");steps[i].querySelector(".num").innerHTML=ico("check","s");
+  txt(steps[i].querySelector(".sum"),sum);prog();if(i<3)openStep(i+1);}
+
+/* ---------- 1. identification ---------- */
+txt($("#idSay"),S.identification.say);
+S.identification.checks.forEach(function(c){var li=document.createElement("li");
+  li.innerHTML='<span class="bx">'+ico("check")+'</span><span></span><span class="v"></span>';
+  txt(li.children[1],c.label);txt(li.children[2],c.value||"");
+  li.addEventListener("click",function(){li.classList.toggle("on");$("#idOk").disabled=!$$("#idChk li").every(function(x){return x.classList.contains("on");});});
+  $("#idChk").appendChild(li);});
+$("#idOk").addEventListener("click",function(){idBadge(true);finish(0,U.verified);toast(U.idVerified);});
+
+/* ---------- moteur de règles ---------- */
+var mk=-1,V={},ref="",done=[];
+function cond(w){return !w||!w.length||w.every(function(c){var v=V[c.field];
+  if(v===undefined)return false;if(c["in"])return c["in"].indexOf(v)>-1;if(c.notIn)return c.notIn.indexOf(v)===-1;return true;});}
+function fill(t){return String(t||"").replace(/\{([A-Za-z0-9_]+)(\|lower)?\}/g,function(m,k,low){
+  var v=k==="reference"?(ref||U.refPlaceholder):k==="firstName"?C.firstName:k==="lastName"?C.lastName:k==="civility"?C.civility:V[k];
+  if(v===undefined)return "";v=String(v);return low?v.toLowerCase():v;});}
+function motif(){return S.motifs[mk];}
+
+/* ---------- 2. qualification ---------- */
+(function(){var o=document.createElement("option");o.value="-1";txt(o,U.chooseMotif);$("#motif").appendChild(o);
+  S.motifs.forEach(function(m,i){var o=document.createElement("option");o.value=String(i);txt(o,m.label);$("#motif").appendChild(o);});})();
+$("#motif").addEventListener("change",function(){mk=+this.value;V={};ref="";done=[];renderFields();resetSteps();
+  $("#acts").innerHTML='<div class="act mut" style="font-size:11.5px"></div>';txt($("#acts").firstChild,U.chooseFirst);
+  $("#cov").innerHTML="";txt($("#covSay"),"");majMsg();});
+function renderFields(){var box=$("#fields");box.innerHTML="";var has=mk>-1;
+  $("#refo").parentNode.style.display=has?"":"none";$("#qOk").disabled=!has;if(!has)return;
+  for(var pass=0;pass<2;pass++){motif().fields.forEach(function(f){if(!cond(f.showIf)){delete V[f.id];}else if(!(f.id in V)){V[f.id]=f.options[f.default||0];}});}
+  motif().fields.forEach(function(f){if(!cond(f.showIf))return;
+    var d=document.createElement("div");d.className="fld";d.innerHTML="<label></label><div class='pills'></div>";txt(d.firstChild,f.label);
+    f.options.forEach(function(o){var b=document.createElement("button");b.className="pill"+(V[f.id]===o?" on":"");txt(b,o);
+      b.addEventListener("click",function(){V[f.id]=o;renderFields();});d.lastChild.appendChild(b);});
+    box.appendChild(d);});
+  txt($("#refo"),fill(motif().recap));}
+function resetSteps(){[1,2,3].forEach(function(i){delete doneSteps[i];steps[i].classList.remove("done");txt(steps[i].querySelector(".num"),i+1);txt(steps[i].querySelector(".sum"),"");});prog();}
+renderFields();
+$("#qOk").addEventListener("click",function(){var m=motif(),cov=$("#cov"),ic={ok:"checkc",warn:"warn",info:"info"},w=0;cov.innerHTML="";
+  m.coverage.forEach(function(c){if(!cond(c.when))return;if(c.level==="warn")w++;
+    var li=document.createElement("li");li.className=c.level;li.innerHTML=ico(ic[c.level],"s")+"<span></span>";txt(li.lastChild,fill(c.text));cov.appendChild(li);});
+  var say=(m.say||[]).filter(function(s){return cond(s.when);})[0];txt($("#covSay"),say?fill(say.text):"");
+  $("#covSay").parentNode.style.display=say?"":"none";
+  buildActs();finish(1,m.label);txt(steps[2].querySelector(".sum"),w?w+" "+(w>1?U.alerts:U.alert):U.allClear);});
+$("#cOk").addEventListener("click",function(){finish(2,steps[2].querySelector(".sum").textContent);});
+
+/* ---------- 4. actions ---------- */
+function buildActs(){var box=$("#acts");box.innerHTML="";
+  motif().actions.forEach(function(a){if(!cond(a.when))return;
+    var d=document.createElement("div");d.className="act";d.innerHTML='<div class="ic">'+ico(a.icon)+'</div><div class="tx"><b></b><span></span></div>';
+    txt(d.querySelector("b"),fill(a.title));var sp=d.querySelector(".tx span");
+    if(a.slots){txt(sp,U.chooseSlot);var sl=document.createElement("div");sl.className="slots";
+      S.slots.forEach(function(s){var b=document.createElement("button");b.className="pill";txt(b,s);
+        b.addEventListener("click",function(){if(d.classList.contains("done"))return;sl.remove();doAct(d,null,a,s);});sl.appendChild(b);});
+      d.querySelector(".tx").appendChild(sl);}
+    else{txt(sp,fill(a.detail));var btn=document.createElement("button");btn.className="go";txt(btn,a.button);d.appendChild(btn);
+      btn.addEventListener("click",function(){if(d.classList.contains("done")||btn.disabled)return;doAct(d,btn,a);});}
+    box.appendChild(d);});
+  majMsg();}
+function actSum(){if(!doneSteps[3]){doneSteps[3]=1;steps[3].classList.add("done");steps[3].querySelector(".num").innerHTML=ico("check","s");prog();}
+  txt(steps[3].querySelector(".sum"),done.length+" "+(done.length>1?U.actions:U.action));}
+function doAct(d,btn,a,slot){if(btn){btn.disabled=true;btn.innerHTML='<i class="spin"></i>';}
+  setTimeout(function(){if(a.reference)ref=a.reference;var ok=fill(a.done)+(slot?" · "+slot:"");
+    d.classList.add("done");d.querySelector(".ic").innerHTML=ico("check");txt(d.querySelector(".tx span"),ok);
+    if(btn){btn.disabled=false;btn.innerHTML=ico("check","s")+"<span></span>";txt(btn.lastChild,U.doneBtn);}
+    if(a.reference)majMsg();done.push(ok);toast(ok);actSum();},800);}
+
+/* ---------- message ---------- */
+var chan="sms";
+$$("#chan .pill").forEach(function(b){b.addEventListener("click",function(){$$("#chan .pill").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on");chan=b.dataset.c;majMsg();});});
+function majMsg(){txt($("#to"),chan==="sms"?C.phone:C.email);
+  if(mk<0){$("#msgTxt").value="";cnt();return;}
+  var t=fill(motif().message);
+  if(chan==="mail")t=fill(U.mailHello)+"\n\n"+t.replace(new RegExp("^"+S.meta.company.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*:\\s*"),"")+"\n\n"+U.mailBye+"\n"+S.meta.company;
+  $("#msgTxt").value=t;cnt();$("#msgSend").disabled=false;$("#msgSend").innerHTML=ico("send","s")+"<span></span>";txt($("#msgSend").lastChild,U.send);}
+function cnt(){var l=$("#msgTxt").value.length;txt($("#msgCnt"),chan==="sms"?l+" "+U.chars+" · "+Math.max(1,Math.ceil(l/160))+" SMS":U.email);}
+$("#msgTxt").addEventListener("input",cnt);
+$("#msgSend").addEventListener("click",function(){var b=this;b.disabled=true;b.innerHTML='<i class="spin"></i>';
+  setTimeout(function(){var t=chan==="sms"?U.smsSent:U.mailSent;b.innerHTML=ico("check","s")+"<span></span>";txt(b.lastChild,t);done.push(t);toast(t);actSum();},900);});
+majMsg();$("#acts").innerHTML='<div class="act mut" style="font-size:11.5px"></div>';txt($("#acts").firstChild,U.chooseFirst);
+
+/* ---------- fiche ---------- */
+(C.contracts||[]).forEach(function(c){var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+ico(c.icon)+"</td><td><b></b><span class='mut'></span></td><td class='r'></td>";
+  txt(tr.querySelector("b"),c.title);txt(tr.querySelector(".mut"),c.detail);txt(tr.querySelector(".r"),c.amount);$("#contracts").appendChild(tr);});
+[[U.mobile,C.phone],[U.email,C.email]].concat((C.details||[]).map(function(d){return [d.label,d.value];})).forEach(function(kv){
+  var d=document.createElement("div");d.innerHTML="<span></span>";txt(d.firstChild,kv[0]);d.appendChild(document.createTextNode(kv[1]||""));$("#kv").appendChild(d);});
+(C.history||[]).forEach(function(h){var li=document.createElement("li");
+  li.innerHTML='<span class="ic">'+ico(h.icon,"s")+'</span><div><b></b><span class="mut"></span></div><span class="w"></span>';
+  txt(li.querySelector("b"),h.title);txt(li.querySelector(".mut"),h.detail);txt(li.querySelector(".w"),h.when);$("#hist").appendChild(li);});
+
+/* ---------- aide ---------- */
+function kb(q){var l=$("#kbl");l.innerHTML="";q=(q||"").toLowerCase();
+  S.kb.filter(function(k){return !q||(k.title+" "+k.text).toLowerCase().indexOf(q)>-1;}).forEach(function(k){
+    var d=document.createElement("details");d.className="kb";d.innerHTML="<summary>"+ico("book","s")+"<span></span></summary><div></div>";
+    txt(d.querySelector("summary span"),k.title);txt(d.querySelector("div"),k.text);l.appendChild(d);});
+  if(!l.children.length){l.innerHTML='<div class="mut" style="padding:8px 2px"></div>';txt(l.firstChild,U.noResult);}}
+$("#kbq").addEventListener("input",function(){kb(this.value);});kb();
+})();
 </script>
 </body>
 </html>
