@@ -208,10 +208,10 @@ function render(){
   const days=by.get(u).sort((a,b)=>a.day<b.day?-1:1),dd=days.map(dayData),agg=merge(dd),open=auto||OPEN.has(u);all.push(...dd);
   const tg=`<button class="tg" data-agent="${esc(u)}" aria-expanded="${open}" title="${open?'Replier':'Afficher le détail par jour'}"><span class="chev">${open?'▼':'▶'}</span>${esc(u)}</button>`;
   if(!open)return `<tr class="r"><td class="ag">${tg}</td><td>${nbj(days.length)}</td><td>${stack(agg)}</td>${pctCells(agg)}</tr>`;
-  return days.map((b,i)=>{const k=u+'|'+b.day,o=OPEN_D.has(k);
-   return `<tr class="r"><td class="ag">${i===0?tg:''}</td><td class="dj"><button class="tg" data-day="${esc(k)}" aria-expanded="${o}" title="Détail horodaté"><span class="chev">${o?'▼':'▶'}</span>${dayLabel(b.day)}</button></td><td>${timeline(b,dd[i])}</td>${pctCells(dd[i])}</tr>`
-    +(o?`<tr class="det"><td colspan="8">${detail(b,dd[i])}</td></tr>`:'')}).join('')
-   +`<tr class="at"><td class="ag">Total ${esc(u)}</td><td>${nbj(days.length)}</td><td>${stack(agg)}</td>${pctCells(agg)}</tr>`;
+  return `<tr class="at"><td class="ag">${tg}</td><td>Total ${nbj(days.length)}</td><td>${stack(agg)}</td>${pctCells(agg)}</tr>`
+   +days.map((b,i)=>{const k=u+'|'+b.day,o=OPEN_D.has(k);
+   return `<tr class="r"><td class="ag"></td><td class="dj"><button class="tg" data-day="${esc(k)}" aria-expanded="${o}" title="Détail horodaté"><span class="chev">${o?'▼':'▶'}</span>${dayLabel(b.day)}</button></td><td>${timeline(b,dd[i])}</td>${pctCells(dd[i])}</tr>`
+    +(o?`<tr class="det"><td colspan="8">${detail(b,dd[i])}</td></tr>`:'')}).join('');
  }).join('');
  const g=merge(all);
  foot.innerHTML=`<tr><td>TOTAL</td><td>${users.length} agent${users.length>1?'s':''}</td><td>${stack(g)}</td>${pctCells(g)}</tr>`;
