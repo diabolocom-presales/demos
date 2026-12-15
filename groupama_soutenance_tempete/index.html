@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groupama · Mon espace client</title>
+<!--
+  Démo finale Groupama · bloc 3 Tempête · page de l'espace client de Paul Henry (Rennes).
+  Deux vues, sans rechargement :
+    - tempête (par défaut)      : alerte tempête + déclaration en cours, à finaliser sur le tchat ;
+    - après la tempête (?vue=normale, ou touche N) : « Vous avez 1 sinistre en cours › Suivre mon sinistre ».
+  La touche T revient à la vue tempête. Le tchat est le widget Diabolocom du service lié au scénario 3899.
+-->
+<style>
+  :root{
+    --vert:#006A53; --vert-fonce:#00523F; --vert-clair:#E6F1EE; --vert-menu:#0B5E4B;
+    --orange:#F07D00; --orange-fonce:#D96F00; --rouge:#D6342C;
+    --fond:#F4F4F1; --carte:#FFFFFF; --texte:#1B2421; --gris:#5E6966; --ligne:#E3E6E4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--fond);color:var(--texte);font-size:15px}
+  a{color:inherit}
+
+  /* ---- cadre : colonne verte à gauche, bandeau vert en haut ---- */
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  .logo-box{background:#fff;height:72px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--ligne)}
+  .logo-crop{width:176px;height:44px;overflow:hidden;position:relative}
+  .logo-crop img{position:absolute;width:228px;left:-25px;top:-50px}
+  .logo-crop img.repli{position:static;width:100%;height:100%;object-fit:contain}
+  aside{background:var(--vert);color:#fff;display:flex;flex-direction:column}
+  aside nav{display:flex;flex-direction:column;padding:10px 0}
+  aside nav a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;padding:14px 22px;font-size:14px;color:#E4F1EC;border-left:4px solid transparent}
+  aside nav a:hover{background:var(--vert-menu)}
+  aside nav a.actif{background:#2BA084;color:#fff;font-weight:600;border-left-color:#fff}
+  aside nav a .chev{opacity:.7}
+  .topbar{background:var(--vert);color:#fff;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:16px}
+  .topbar .bienvenue{font-size:20px;font-weight:600;letter-spacing:.01em}
+  .topbar .bienvenue b{font-weight:700;text-transform:uppercase;margin-left:6px}
+  .topbar .actions{display:flex;gap:26px;align-items:center;font-size:12px}
+  .topbar .act{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;color:#E4F1EC}
+  .topbar .act svg{width:22px;height:22px}
+  .badge{position:absolute;top:-6px;right:2px;background:var(--rouge);color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:1px 5px}
+  .contenu{padding:26px 30px 40px;max-width:1180px}
+  .demo-note{color:var(--gris);font-size:13px;font-style:italic;margin:0 0 16px}
+
+  /* ---- alerte tempête ---- */
+  .alerte{display:flex;gap:16px;align-items:center;background:#FFF3E2;border:1px solid #F5C27F;border-left:6px solid var(--orange);border-radius:12px;padding:16px 20px;margin-bottom:18px}
+  .alerte .ico{font-size:30px;line-height:1}
+  .alerte b{display:block;font-size:16px;color:#5A3300;margin-bottom:3px}
+  .alerte span{font-size:13.5px;color:#6B4510;line-height:1.5}
+
+  /* ---- carte « déclaration en cours » (la reprise d'appel) ---- */
+  .reprise{display:flex;gap:18px;align-items:center;background:var(--carte);border-radius:14px;padding:18px 22px;margin-bottom:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--ligne);position:relative;overflow:hidden}
+  .reprise:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--vert)}
+  .reprise .avatar-assistant{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2BA084,var(--vert));display:grid;place-items:center;font-size:26px;flex:none;box-shadow:0 0 0 4px var(--vert-clair)}
+  .reprise .txt{flex:1;min-width:0}
+  .reprise .kicker{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vert)}
+  .reprise b{display:block;font-size:17px;margin:3px 0 5px}
+  .reprise span{font-size:13.5px;color:var(--gris);line-height:1.5}
+  .pastille{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--vert);background:var(--vert-clair);border-radius:20px;padding:3px 10px;margin-top:8px}
+  .pastille i{width:8px;height:8px;border-radius:50%;background:#2BA084;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(43,160,132,.6)}70%{box-shadow:0 0 0 8px rgba(43,160,132,0)}100%{box-shadow:0 0 0 0 rgba(43,160,132,0)}}
+  .btn{border:none;border-radius:6px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+  .btn.orange{background:var(--orange);color:#fff}
+  .btn.orange:hover{background:var(--orange-fonce)}
+  .btn.contour{background:#fff;color:var(--gris);border:1px solid #D5DAD8}
+  .btn.contour:hover{border-color:var(--vert);color:var(--vert)}
+
+  /* ---- sinistre en cours (vue après tempête) ---- */
+  .encours{display:flex;align-items:center;gap:16px;background:var(--carte);border:1px solid #F1C9C6;border-left:6px solid var(--rouge);border-radius:12px;padding:16px 22px;margin-bottom:22px}
+  .encours .ico{font-size:26px}
+  .encours .txt{flex:1}
+  .encours b{display:block;font-size:16px}
+  .encours span{font-size:13px;color:var(--gris)}
+  .encours a{font-weight:700;text-decoration:underline;display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+  .encours a i{width:22px;height:22px;border-radius:50%;background:var(--rouge);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+  .etapes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .etapes em{font-style:normal;font-size:12px;padding:3px 10px;border-radius:20px;background:var(--vert-clair);color:var(--vert);font-weight:600}
+  .etapes em.attente{background:#FFF3E2;color:#8A5300}
+
+  /* ---- grille principale ---- */
+  .grille{display:grid;grid-template-columns:1fr 330px;gap:24px}
+  h2{font-size:21px;margin:6px 0 14px}
+  .deux{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:26px}
+  .carte{background:var(--carte);border-radius:12px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.05);border:1px solid var(--ligne)}
+  .sinistres .haut{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .sinistres b{font-size:16px}
+  .sinistres p{margin:6px 0 16px;font-size:13px;color:var(--gris)}
+  .sinistres .gyro{font-size:40px}
+  .sinistres .boutons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .essentiels a{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--ligne);text-decoration:none;font-size:14px;font-weight:600}
+  .essentiels a:last-child{border-bottom:none}
+  .essentiels a span{color:var(--gris);font-weight:400}
+  .assurances{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .assu{border-radius:12px;padding:18px 20px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--ligne);background:#fff;cursor:pointer;transition:transform .12s}
+  .assu:hover{transform:translateY(-2px)}
+  .assu .t{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
+  .assu .t .e{font-size:30px}
+  .assu small{color:var(--gris);font-size:12.5px;line-height:1.5}
+  .assu.hab{background:linear-gradient(135deg,#F4FAE6,#fff)}
+  .assu.sco{background:linear-gradient(135deg,#EAF4FB,#fff)}
+  .assu.veh{background:linear-gradient(135deg,#FFF6DC,#fff)}
+  .assu.epa{background:linear-gradient(135deg,#F2EEFA,#fff)}
+
+  /* ---- colonne de droite ---- */
+  .conseil .ident{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .conseil .photo{width:48px;height:48px;border-radius:50%;background:#DCEBE6;display:grid;place-items:center;font-size:24px}
+  .conseil b{display:block}
+  .conseil small{color:var(--gris)}
+  .conseil .agence{font-size:13px;color:var(--gris);line-height:1.6;border-top:1px solid var(--ligne);padding-top:10px}
+  .conseil .agence strong{color:var(--texte);display:block}
+  .conseil a{display:block;color:var(--vert);font-weight:600;font-size:13.5px;text-decoration:none;padding:6px 0}
+  .contact{margin-top:18px}
+  .contact .ligne{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ligne);font-size:13.5px}
+  .contact .ligne:last-child{border-bottom:none}
+  .contact .ligne .e{font-size:20px;width:28px;text-align:center}
+  .contact .ligne small{display:block;color:var(--gris)}
+  .contact .ligne.tchat{cursor:pointer}
+  .contact .ligne.tchat b{color:var(--vert)}
+
+  footer{margin-top:34px;padding:18px 0 0;border-top:1px solid var(--ligne);display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:var(--gris)}
+  footer .copy{margin-left:auto}
+
+  .app > div, .grille > div, .deux > div{min-width:0}
+  @media(max-width:1100px){.reprise{flex-wrap:wrap}.reprise .btn{margin-left:72px}}
+  .cache{display:none !important}
+  @media(max-width:980px){.grille{grid-template-columns:1fr}.deux,.assurances{grid-template-columns:1fr}}
+  @media(max-width:760px){.app{grid-template-columns:1fr}aside nav{flex-direction:row;overflow-x:auto}.topbar .actions{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo-box">
+      <div class="logo-crop">
+        <img id="logo" src="https://lareclame.fr/wp-content/uploads/2024/11/groupama-nouvelle-identite-viquelle-logo-2.jpg" alt="Groupama"
+             onerror="this.onerror=null;this.className='repli';this.src='https://thumb.wikimedia.org/wikipedia/fr/thumb/7/78/Logo_Groupama_2024.svg/640px-Logo_Groupama_2024.svg.png'">
+      </div>
+    </div>
+    <nav>
+      <a class="actif" href="#">Accueil</a>
+      <a href="#">Santé &amp; prévoyance <span class="chev">›</span></a>
+      <a href="#">Véhicule <span class="chev">›</span></a>
+      <a href="#">Habitation <span class="chev">›</span></a>
+      <a href="#">Épargne &amp; retraite <span class="chev">›</span></a>
+      <a href="#">Mes sinistres</a>
+      <a href="#">Documents</a>
+    </nav>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <div class="bienvenue">Bienvenue <b>Paul Henry</b></div>
+      <div class="actions">
+        <div class="act"><span class="badge" id="nbNotif">2</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifications</div>
+        <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Mon compte</div>
+        <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v10"/><path d="M5.6 6.6a9 9 0 1 0 12.8 0"/></svg>Déconnexion</div>
+      </div>
+    </div>
+
+    <main class="contenu">
+      <!-- ALERTE DEMO DIABOLOCOM — NE JAMAIS SUPPRIMER -->
+      <p class="demo-note">Ceci est un site de démonstration conçu par l'équipe Presales de Diabolocom afin de tester les fonctionnalités du chat.</p>
+
+      <!-- ===== vue tempête ===== -->
+      <div class="vue-tempete">
+        <div class="alerte">
+          <div class="ico">🌪️</div>
+          <div>
+            <b>Alerte tempête en Bretagne</b>
+            <span>Nos conseillers sont très sollicités et l'attente téléphonique dépasse vingt minutes. Déclarez vos dégâts ici ou sur l'appli Groupama et moi, 24h/24 :
+            notre assistant virtuel reprend votre demande là où vous l'avez laissée.</span>
+          </div>
+        </div>
+        <div class="reprise">
+          <div class="avatar-assistant">🤖</div>
+          <div class="txt">
+            <div class="kicker">Votre appel d'il y a quelques minutes</div>
+            <b>Votre déclaration de sinistre est commencée</b>
+            <span>Notre assistant virtuel a noté votre appel au service sinistres. Finalisez votre déclaration sur le tchat en 2 minutes, sans rien répéter.</span>
+            <div class="pastille"><i></i>Assistant virtuel disponible maintenant</div>
+          </div>
+          <button class="btn orange" type="button" onclick="ouvrirTchat()">Finaliser sur le tchat</button>
+        </div>
+      </div>
+
+      <!-- ===== vue après la tempête ===== -->
+      <div class="vue-normale cache">
+        <div class="encours">
+          <div class="ico">⚠️</div>
+          <div class="txt">
+            <b>Vous avez 1 sinistre en cours</b>
+            <span>Tempête · 14 rue de la Fontaine, 35000 Rennes · dossier SIN-2026-458213</span>
+            <div class="etapes"><em>✓ Déclaration</em><em>✓ Mise en sécurité</em><em class="attente">⏳ Expertise</em><em class="attente">Indemnisation</em></div>
+          </div>
+          <a onclick="ouvrirTchat()">Suivre mon sinistre <i>›</i></a>
+        </div>
+      </div>
+
+      <div class="grille">
+        <div>
+          <div class="deux">
+            <div>
+              <h2>Mes sinistres</h2>
+              <div class="carte sinistres">
+                <div class="haut">
+                  <div><b>En cas de sinistre,</b><p>Déclarez-le en ligne 24h/24, 7j/7</p></div>
+                  <div class="gyro">🚨</div>
+                </div>
+                <div class="boutons">
+                  <button class="btn orange" type="button" onclick="ouvrirTchat()">Déclarer</button>
+                  <button class="btn contour" type="button" onclick="ouvrirTchat()">Suivre</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h2>Mes essentiels</h2>
+              <div class="carte essentiels">
+                <a href="#">€ &nbsp;Consulter mes remboursements <span>›</span></a>
+                <a href="#">📎 &nbsp;Envoyer un document <span>›</span></a>
+                <a href="#">📄 &nbsp;Consulter mes documents <span>›</span></a>
+              </div>
+            </div>
+          </div>
+
+          <h2>Mes assurances</h2>
+          <div class="assurances">
+            <div class="assu hab"><div class="t">Habitation <span class="e">🏡</span></div>
+              <small>Maison · 14 rue de la Fontaine, Rennes<br>Multirisque habitation depuis juin 2026</small></div>
+            <div class="assu sco"><div class="t">Assurance scolaire <span class="e">🎒</span></div>
+              <small>Responsabilité civile et accidents<br>Année scolaire 2026-2027</small></div>
+            <div class="assu veh"><div class="t">Véhicule <span class="e">🚗</span></div>
+              <small>Votre contrat, vos prestations d'assistance,<br>déclarez et suivez vos sinistres</small></div>
+            <div class="assu epa"><div class="t">Épargne &amp; retraite <span class="e">🌱</span></div>
+              <small>Découvrez nos solutions pour préparer<br>vos projets</small></div>
+          </div>
+        </div>
+
+        <div>
+          <h2>Votre conseillère</h2>
+          <div class="carte conseil">
+            <div class="ident"><div class="photo">👩‍💼</div><div><b>Claire Morvan</b><small>Conseillère Groupama Loire Bretagne</small></div></div>
+            <div class="agence"><strong>Agence de Rennes</strong>Ouverte du lundi au vendredi, 9h00 à 18h00</div>
+            <a href="#">📅 Prendre un rendez-vous</a>
+            <a href="#">✉️ Envoyer un message</a>
+          </div>
+          <div class="carte contact">
+            <div class="ligne tchat" onclick="ouvrirTchat()"><span class="e">💬</span><div><b>Tchat Groupama</b><small>24h/24, réponse immédiate</small></div></div>
+            <div class="ligne"><span class="e">📞</span><div><b>Service sinistres</b><small>24h/24, 7j/7</small></div></div>
+            <div class="ligne"><span class="e">📱</span><div><b>Appli Groupama et moi</b><small>Déclarez et suivez vos sinistres</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <span>Mentions légales</span><span>Données personnelles</span><span>Cookies</span><span>Accessibilité</span>
+        <span class="copy">&copy; Diabolocom, 2026 · site de démonstration</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+  // Deux vues : tempête (par défaut) et après la tempête (?vue=normale). Touches N / T pendant la démo.
+  function vue(nom) {
+    const normale = nom === 'normale';
+    document.querySelector('.vue-tempete').classList.toggle('cache', normale);
+    document.querySelector('.vue-normale').classList.toggle('cache', !normale);
+    document.getElementById('nbNotif').textContent = normale ? '1' : '2';
+  }
+  vue(new URLSearchParams(location.search).get('vue') || 'tempete');
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.key === 'n' || e.key === 'N') vue('normale');
+    if (e.key === 't' || e.key === 'T') vue('tempete');
+  });
+
+  // Ouvre la bulle du widget Diabolocom si on la trouve.
+  function ouvrirTchat() {
+    const sel = '[class*="launcher" i], [id*="launcher" i], [aria-label*="chat" i], [class*="chat-button" i], [class*="widget" i] button';
+    const hotes = [document, ...[...document.querySelectorAll('*')].map(n => n.shadowRoot).filter(Boolean)];
+    for (const h of hotes) {
+      const b = h.querySelector(sel);
+      if (b) { b.click(); return; }
+    }
+  }
+</script>
+<!-- ===== WIDGET TCHAT — service SBX1 « Tempête et Débordement » (01a23244…), relié au scénario 3899 « 💬 3 · Tempête · Tchat » ===== -->
+<script src="https://sbx1.chat.diabolocom.com/01a23244-66d9-7184-817e-c9fc5909ce83/config.js"></script>
+</body>
+</html>
