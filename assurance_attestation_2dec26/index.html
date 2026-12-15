@@ -66,7 +66,6 @@
   .reprise b{display:block;font-size:17px;margin:3px 0 5px}
   .reprise span{font-size:13.5px;color:var(--gris);line-height:1.5}
   .reprise .boutons{display:flex;flex-direction:column;gap:10px;flex:none}
-  .pastille{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--vert);background:var(--vert-clair);border-radius:20px;padding:3px 10px;margin-top:8px}
   .btn{border:none;border-radius:6px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
   .btn svg{font-size:17px}
   .btn.orange{background:var(--orange);color:#fff}
@@ -100,20 +99,11 @@
   .essentiels a span{color:var(--gris);font-weight:400}
   .essentiels a .lib{display:flex;align-items:center;gap:12px;color:var(--texte);font-weight:600}
   .essentiels a .lib svg{font-size:19px;color:var(--vert)}
-  .protection{background:linear-gradient(135deg,#EAF4FB,#fff);display:flex;flex-direction:column;gap:10px}
-  .protection .t{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
-  .protection .t .e{font-size:28px;color:var(--vert);display:flex}
-  .protection p{margin:0;font-size:13px;color:var(--gris);line-height:1.55}
-  .jauge{height:8px;background:var(--vert-clair);border-radius:20px;overflow:hidden}
-  .jauge i{display:block;height:100%;width:60%;background:var(--vert)}
-  .protection small{font-size:12.5px;color:var(--gris)}
-  .protection a{color:var(--vert);font-weight:700;font-size:13.5px;text-decoration:none}
 
   /* ---- texte d'aide ---- */
   .aide{display:flex;gap:16px;align-items:flex-start}
   .aide .e{font-size:24px;color:var(--vert);display:flex;flex:none;margin-top:2px}
-  .aide p{margin:0 0 10px;font-size:14px;line-height:1.7;color:#323C39}
-  .aide p:last-child{margin-bottom:0}
+  .aide p{margin:0;font-size:14px;line-height:1.7;color:#323C39}
 
   /* ---- colonne de droite ---- */
   .conseil .ident{display:flex;gap:12px;align-items:center;margin-bottom:12px}
@@ -210,17 +200,15 @@
           <b>Sorties et séjours scolaires : votre attestation en 2 minutes</b>
           <span>Votre attestation d'assurance scolaire 2026-2027 vous attend sur le chat : elle part tout de suite par mail. Pour un séjour ou une sortie facultative, un conseiller vérifie votre contrat et complète l'attestation.</span>
         </div>
-        <button class="btn orange" type="button" onclick="openChat()">Obtenir mon attestation sur le chat</button>
       </div>
 
       <!-- Rentrée de Léa -->
       <div class="reprise">
         <div class="avatar-assistant"><svg class="i" aria-hidden="true"><use href="#i-sac"/></svg></div>
         <div class="txt">
-          <div class="kicker">Léa · CM2 · école Jules-Verne de Rennes</div>
+          <div class="kicker">CM2 · école Jules-Verne de Rennes</div>
           <b>Rentrée 2026-2027 · Léa</b>
           <span>Classe de mer du 16 au 20 mars 2027 : l'école demande une attestation qui mentionne la responsabilité civile et l'individuelle accidents corporels.</span>
-          <div class="pastille"><svg class="i" aria-hidden="true"><use href="#i-horloge"/></svg>Attestation envoyée par mail en 2 minutes</div>
         </div>
         <div class="boutons">
           <button class="btn orange" type="button" onclick="openChat()">Recevoir l'attestation sur le chat</button>
@@ -252,35 +240,17 @@
             </div>
           </div>
 
-          <div class="deux">
-            <div>
-              <h2>Mes attestations</h2>
-              <div class="carte essentiels">
-                <a onclick="openChat()"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-sac"/></svg>Attestation scolaire</span> <span>›</span></a>
-                <a href="#"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-maison"/></svg>Attestation habitation</span> <span>›</span></a>
-                <a href="#"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-voiture"/></svg>Attestation auto</span> <span>›</span></a>
-                <a href="#"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Consulter mes documents</span> <span>›</span></a>
-              </div>
-            </div>
-            <div>
-              <h2>Ma protection</h2>
-              <div class="carte protection">
-                <div class="t">Protégez toute la famille <span class="e"><svg class="i" aria-hidden="true"><use href="#i-bouclier"/></svg></span></div>
-                <p>Garantie Accidents de la vie : vos enfants couverts à l'école, au sport et en vacances.</p>
-                <div class="jauge"><i></i></div>
-                <small>3 univers couverts sur 5 (Auto, Habitation, Santé)</small>
-                <a href="#">Compléter ma protection ›</a>
-              </div>
-            </div>
+          <h2>Mes attestations</h2>
+          <div class="carte essentiels" style="margin-bottom:26px">
+            <a onclick="openChat()"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-sac"/></svg>Attestation scolaire</span> <span>›</span></a>
+            <a href="#"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-maison"/></svg>Attestation habitation</span> <span>›</span></a>
+            <a href="#"><span class="lib"><svg class="i" aria-hidden="true"><use href="#i-voiture"/></svg>Attestation auto</span> <span>›</span></a>
           </div>
 
           <h2>Bon à savoir</h2>
           <div class="carte aide">
             <span class="e"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg></span>
-            <div>
-              <p>Classe de mer, sortie scolaire, voyage ou activité périscolaire ? L'école demande généralement une attestation couvrant deux garanties : la <strong>responsabilité civile</strong>, pour les dommages que votre enfant pourrait causer à autrui, et les <strong>accidents corporels</strong>, s'il se blesse lui-même. La responsabilité civile est comprise dans votre contrat habitation. Une attestation vaut pour toute l'année scolaire, jusqu'au 31 août : inutile d'en redemander une pour chaque sortie.</p>
-              <p>Pour un séjour ou une sortie facultative, un conseiller vérifie votre garantie accidents corporels et vous envoie l'attestation complétée. Vous pouvez aussi la télécharger dans « Documents », la demander sur le chat ou à votre agence. Indiquez le prénom de chaque enfant concerné. Une erreur sur une attestation ? Signalez-la sur le chat, elle est corrigée dans la journée.</p>
-            </div>
+            <p>Classe de mer, sortie scolaire ou voyage : l'école demande une attestation couvrant la <strong>responsabilité civile</strong> (dommages causés à autrui) et les <strong>accidents corporels</strong> (si votre enfant se blesse). Elle vaut pour toute l'année scolaire, jusqu'au 31 août. Pour un séjour ou une sortie facultative, un conseiller vérifie votre garantie accidents corporels et vous envoie l'attestation complétée.</p>
           </div>
         </div>
 
@@ -294,7 +264,6 @@
           </div>
           <div class="carte contact">
             <div class="ligne chat" onclick="openChat()"><span class="e"><svg class="i" aria-hidden="true"><use href="#i-bulle"/></svg></span><div><b>Chat Groupama</b><small>24h/24, attestation envoyée tout de suite</small></div></div>
-            <div class="ligne"><span class="e"><svg class="i" aria-hidden="true"><use href="#i-tel"/></svg></span><div><b>Agence de Rennes</b><small>Du lundi au vendredi, 8 h 30 – 18 h</small></div></div>
             <div class="ligne"><span class="e"><svg class="i" aria-hidden="true"><use href="#i-mobile"/></svg></span><div><b>Appli Groupama et moi</b><small>Vos attestations dans « Documents »</small></div></div>
           </div>
         </div>
